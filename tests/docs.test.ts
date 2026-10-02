@@ -36,6 +36,18 @@ describe('docs site', () => {
     expect(existsSync(resolve(docsRoot, 'og.svg'))).toBe(true);
   });
 
+  test('uses a LinkedIn-compatible sharing image', () => {
+    const imageUrl = 'https://visualise-oklch.shreyam1008.com.np/og.png';
+    const image = readFileSync(resolve(docsRoot, 'og.png'));
+    expect(indexHtml).toContain(`property="og:image" content="${imageUrl}"`);
+    expect(indexHtml).toContain(`name="twitter:image" content="${imageUrl}"`);
+    expect(indexHtml).toContain('property="og:image:type" content="image/png"');
+    expect(image.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
+    expect(image.readUInt32BE(16)).toBe(1200);
+    expect(image.readUInt32BE(20)).toBe(630);
+    expect(image.byteLength).toBeLessThan(5_000_000);
+  });
+
   test('contains canonical SEO metadata', () => {
     expect(indexHtml).toContain('https://visualise-oklch.shreyam1008.com.np/');
     expect(indexHtml).toContain('Visualise OKLCH');
