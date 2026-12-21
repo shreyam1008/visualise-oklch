@@ -51,3 +51,12 @@ test('recovers from many unfinished calls and preserves nested, balanced spans',
   expect(scanOklchFunctions(text, 0, 1).map(({ raw }) => raw)).toEqual([first]);
   expect(scanOklchFunctions(text, 0, 0)).toEqual([]);
 });
+
+test('repeated balanced literals retain their own positions across changes and malformed text', () => {
+  const a = 'oklch(70% .2 30)';
+  const b = 'OKLCH(70% .2 300)';
+  const text = [a,a,b,b,'oklch(',a,a].join(';');
+  const matches = scanOklchFunctions(text, 42);
+  expect(matches.map(match => match.raw)).toEqual([a,a,b,b,a,a]);
+  for (const match of matches) expect(text.slice(match.start - 42, match.end - 42)).toBe(match.raw);
+});

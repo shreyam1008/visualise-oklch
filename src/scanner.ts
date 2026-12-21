@@ -38,16 +38,21 @@ export const visitOklchFunctions = (
   // Match the original UTF-16 string. Lowercasing can shift offsets (e.g. İ).
   const opening = /(?<![\w-])oklch\(/gi;
   let ends: Map<number, number> | undefined;
+  let previous = '';
   while (opening.test(text)) {
     const body = opening.lastIndex;
     const start = body - 6;
-    const end = ends ? ends.get(body) : findEnd(text, body);
+    // A previously balanced token has the same closing offset when repeated.
+    // Reuse the original string so color caches can skip rehashing its slice.
+    const repeat = !ends && previous !== '' && text.startsWith(previous, start);
+    const end = repeat ? start + previous.length : ends ? ends.get(body) : findEnd(text, body);
     if (end === -1) {
       ends = recoverEnds(text, body);
       continue;
     }
     if (end === undefined) { continue; }
-    if (visit(text.slice(start, end), baseOffset + start, baseOffset + end) === false) { return; }
+    if (!repeat) previous = text.slice(start, end);
+    if (visit(previous, baseOffset + start, baseOffset + end) === false) { return; }
     opening.lastIndex = end;
   }
 };
