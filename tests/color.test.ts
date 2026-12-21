@@ -93,3 +93,11 @@ describe('resolveSwatch', () => {
     });
   });
 });
+
+test('literal parser handles units and signed exponents without resolving nested functions', () => {
+  expect(parseOklch('OKLCH( +6e1% 2E-1 100grad/.5 )')).toEqual({ lightness: .6, chroma: .2, hueDegrees: 90, alpha: .5 });
+  expect(parseOklch('oklch(none NONE none / none)')).toEqual({ lightness: 0, chroma: 0, hueDegrees: 0, alpha: 0 });
+  for (const bad of ['none%', '1e400', 'var(--l)', 'calc(0.1 + 0.2)', '0x10', '--1']) {
+    expect(parseOklch(`oklch(${bad} .2 0)`)).toBeNull();
+  }
+});

@@ -1,10 +1,11 @@
+import { setImmediate as yieldToHost } from 'node:timers/promises';
 import * as vscode from 'vscode';
 
-import { resolveSwatch, type ResolvedSwatch } from './color';
+import { oklchToSrgb, parseOklch, resolveSwatch, type ResolvedSwatch } from './color';
 import { CONFIG_NAMESPACE, getConfig, type ExtensionConfig } from './config';
-import { buildColorPresentationEntries, detectDocumentColors } from './picker';
+import { buildColorPresentationEntries } from './picker';
 import { buildDecorationRenderOptions } from './render';
-import { visitOklchFunctions } from './scanner';
+import { scanOklchFunctions, visitOklchFunctions } from './scanner';
 import { shouldUseCustomDecorations } from './strategy';
 import { provideOklchHover, registerOklchEditor } from './oklchEditor';
 
@@ -90,10 +91,34 @@ class LruCache<K, V> {
 interface CachedDocumentColors {
   colors: vscode.ColorInformation[];
   version: number;
+  independent: boolean;
+  firstDirty: number;
+  lastDirty: number;
 }
 
 class OklchDocumentColorProvider implements vscode.DocumentColorProvider {
   readonly #cache = new WeakMap<vscode.TextDocument, CachedDocumentColors>();
+
+  constructor(context: vscode.ExtensionContext) {
+    context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
+      const state = this.#cache.get(document);
+      if (!state || contentChanges.length === 0) return;
+      // Only local edits keep every other line's editor coordinates intact.
+      if (!state.independent || document.version !== state.version + 1) {
+        this.#cache.delete(document);
+        return;
+      }
+      for (const { range, text } of contentChanges) {
+        if (range.start.line !== range.end.line || /[\r\n]/.test(text)) {
+          this.#cache.delete(document);
+          return;
+        }
+        state.firstDirty = Math.min(state.firstDirty, range.start.line);
+        state.lastDirty = Math.max(state.lastDirty, range.start.line);
+      }
+      state.version = document.version;
+    }));
+  }
 
   provideColorPresentations(
     color: vscode.Color,
@@ -116,31 +141,59 @@ class OklchDocumentColorProvider implements vscode.DocumentColorProvider {
     });
   }
 
-  provideDocumentColors(
+  async provideDocumentColors(
     document: vscode.TextDocument,
     token: vscode.CancellationToken,
-  ): vscode.ProviderResult<vscode.ColorInformation[]> {
+  ): Promise<vscode.ColorInformation[]> {
     if (token.isCancellationRequested || !SUPPORTED_LANGUAGE_IDS.has(document.languageId) || !getConfig().enabled) {
       return [];
     }
 
+    const version = document.version;
     const cached = this.#cache.get(document);
-    if (cached?.version === document.version) {
-      return cached.colors;
+    let patch = cached?.version === version ? cached : undefined;
+    if (patch && patch.lastDirty < 0) return patch.colors;
+
+    const range = patch && new vscode.Range(
+      new vscode.Position(patch.firstDirty, 0), document.lineAt(patch.lastDirty).range.end,
+    );
+    let text = document.getText(range);
+    // A nested or unclosed call may consume colors on later lines. Fall
+    // back to scanning the full document even when that call is invalid.
+    const independent = !/oklch\([^()\r\n]*(?:\(|$)/im.test(text);
+    if (patch && !independent) {
+      patch = undefined;
+      text = document.getText();
     }
-
-    const text = document.getText();
-    const colors = detectDocumentColors(text).map((match) => {
-      const range = new vscode.Range(document.positionAt(match.start), document.positionAt(match.end));
-      const color = new vscode.Color(match.rgb.red, match.rgb.green, match.rgb.blue, match.rgb.alpha);
-      return new vscode.ColorInformation(range, color);
-    });
-
-    this.#cache.set(document, {
-      colors,
-      version: document.version,
-    });
-
+    const offset = patch && range ? document.offsetAt(range.start) : 0;
+    const colors = patch ? patch.colors.filter(c => c.range.start.line < patch.firstDirty) : [];
+    const candidates = scanOklchFunctions(text, offset);
+    const literals = new Map<string, vscode.Color | null>();
+    for (let i = 0; i < candidates.length; i += 1) {
+      if (i > 0 && i % 512 === 0) {
+        // Yield to the extension host so cancellation and edits can arrive.
+        await yieldToHost();
+        if (token.isCancellationRequested || document.version !== version || document.isClosed) return [];
+      }
+      const { raw, start, end } = candidates[i]!;
+      let color = literals.get(raw);
+      if (color === undefined) {
+        const parsed = parseOklch(raw);
+        const rgb = parsed && oklchToSrgb(parsed);
+        color = rgb && new vscode.Color(rgb.red, rgb.green, rgb.blue, rgb.alpha);
+        if (literals.size < 1024) literals.set(raw, color);
+      }
+      if (color) {
+        const location = new vscode.Range(document.positionAt(start), document.positionAt(end));
+        colors.push(new vscode.ColorInformation(location, color));
+      }
+    }
+    if (patch) {
+      for (const color of patch.colors) {
+        if (color.range.start.line > patch.lastDirty) colors.push(color);
+      }
+    }
+    this.#cache.set(document, { colors, version, independent, firstDirty: Infinity, lastDirty: -1 });
     return colors;
   }
 }
@@ -489,7 +542,7 @@ let controller: OklchDecorationController | undefined;
 
 export const activate = (context: vscode.ExtensionContext): void => {
   controller = new OklchDecorationController(context);
-  context.subscriptions.push(vscode.languages.registerColorProvider(SUPPORTED_DOCUMENT_SELECTOR, new OklchDocumentColorProvider()));
+  context.subscriptions.push(vscode.languages.registerColorProvider(SUPPORTED_DOCUMENT_SELECTOR, new OklchDocumentColorProvider(context)));
   context.subscriptions.push(registerOklchEditor(context));
   context.subscriptions.push(vscode.languages.registerHoverProvider(SUPPORTED_DOCUMENT_SELECTOR, { provideHover: provideOklchHover }));
 };

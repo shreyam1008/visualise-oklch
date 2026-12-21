@@ -2,17 +2,17 @@
 
 See your OKLCH colors before the code. Preview colors inline, hover a swatch for VS Code's native picker, or open the custom OKLCH editor for independent lightness, chroma, hue, and alpha controls.
 
-**Extension size:** approximately **1.02 MiB for the VSIX**, including both screenshots. The bundled JavaScript is only **32 KiB**, with **zero runtime dependencies**. The two documentation screenshots account for about **92% of the download**.
+The extension runs locally with **zero runtime dependencies**. Screenshots load from the repository so the VSIX stays small.
 
 ## See colors inline
 
-![Inline OKLCH swatches with native hover picker and Open OKLCH picker action](images/inline-colors.png)
+![Inline OKLCH swatches with native hover picker and Open OKLCH picker action](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/inline-colors.png)
 
 Try [examples/palette.json](examples/palette.json): 24 colors covering the hue wheel, neutrals, transparency, and wide gamut. Open it in VS Code with Visualise OKLCH enabled. Each preview appears immediately before its color value. Hover or click a swatch for the native color picker. In the color hover, click **Open OKLCH picker** to use our independent L/C/H controls.
 
 ## Open the custom OKLCH picker
 
-![The custom OKLCH picker beside the JSON palette in VS Code](images/oklch-picker.png)
+![The custom OKLCH picker beside the JSON palette in VS Code](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/oklch-picker.png)
 
 Hover over an `oklch(...)` value and click **Open OKLCH picker**. Or place your cursor inside a color, then right-click and choose **Visualise OKLCH: Edit Color in OKLCH**, or run it from the command palette. Adjust the color and choose **Apply color**. The custom picker opens beside your code; hovering a swatch opens VS Code's native picker.
 

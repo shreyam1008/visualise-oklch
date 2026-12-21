@@ -112,3 +112,5 @@ export const srgbFallbackLch = (color: ParsedOklch): string => {
 };
 
 export { isOklchInSrgbGamut, oklchToSrgb, rgbToHsl, maxSrgbChroma } from './color';
+
+export { paintPlane } from './plane';

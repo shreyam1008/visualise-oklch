@@ -153,6 +153,8 @@
     "publish:marketplace": "bunx @vscode/vsce publish --no-dependencies",
     "publish:openvsx": "bunx ovsx publish --no-dependencies",
     "test": "bun test",
+    "benchmark": "bun build scripts/benchmark.ts --target=node --outfile=out/benchmark.mjs && node out/benchmark.mjs",
+    "check:size": "node scripts/check-size.mjs",
     "test:editor": "bun run build:prod && node scripts/test-editor.mjs",
     "test:watch": "bun test --watch",
     "typecheck": "tsgo --project tsconfig.json --noEmit",

@@ -11,6 +11,9 @@
   "ignorePatterns": [
     "coverage/**",
     "dist/**",
+    "out/**",
+    ".artifacts/**",
+    "site-dist/**",
     "docs/**",
     "node_modules/**",
     "*.vsix"

@@ -21,6 +21,6 @@ window.acquireVsCodeApi = () => ({
 });`;
 const html = pickerHtml("'none'", 'demo-client.js', 'site-demo')
  .replace('<title>OKLCH Color</title>', '<title>Visualise OKLCH custom picker — browser demo</title><meta name="robots" content="noindex">')
- .replace('<script nonce="site-demo" src="demo-client.js"></script>', `<script nonce="site-demo">${bridge}</script><script nonce="site-demo">${client}</script>`);
+ .replace('<script nonce="site-demo" src="demo-client.js"></script>', () => `<script nonce="site-demo">${bridge}</script><script nonce="site-demo">${client}</script>`);
 await Bun.write('./docs/picker-demo.html', html);
 console.log('Built demo from actual extension picker HTML and client.');

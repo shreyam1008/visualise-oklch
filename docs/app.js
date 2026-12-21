@@ -1,4 +1,4 @@
-import * as colorTools from './color-tools.js?v=20260908-lch';
+import * as colorTools from './color-tools.js?v=3';
 const header = document.querySelector('.topbar');
 const moreNavigation = document.querySelector('.nav-more');
 new ResizeObserver(([entry]) => {
@@ -446,7 +446,7 @@ let gamutCacheKey = '';
 let gamutScale = 0.4;
 let pendingRaster = null, rasterBusy = false, rasterWorker;
 try {
-  rasterWorker = new Worker(new URL('./gamut-worker.js', import.meta.url), { type: 'module' });
+  rasterWorker = new Worker(new URL('./gamut-worker.js?v=3', import.meta.url), { type: 'module' });
   rasterWorker.onmessage = ({ data }) => {
     rasterBusy = false;
     if (data.key === gamutCacheKey) {
@@ -580,7 +580,7 @@ new IntersectionObserver(([entry]) => { labVisible = entry.isIntersecting; if (l
 function renderConverter(color) {
   renderGamutMap(color);
   currentFormats = colorTools.colorFormats(color);
-  const fallbackC = colorTools.isOklchInSrgbGamut(color) ? color.chroma : Math.min(color.chroma, colorTools.maxSrgbChroma(color.lightness, color.hueDegrees));
+  const fallbackC = colorTools.isOklchInSrgbGamut(color) ? color.chroma : Math.min(color.chroma, colorTools.maxSrgbChroma(color.lightness, color.hueDegrees, color.chroma));
   document.querySelector('[data-original-preview]').style.backgroundColor = currentFormats.oklch;
   document.querySelector('[data-fallback-preview]').style.backgroundColor = currentFormats.rgb;
   document.querySelector('[data-fallback-change]').textContent = `C ${format(color.chroma, 4)} → ${format(fallbackC, 4)} · L and H unchanged · ${currentFormats.hex}`;

@@ -83,3 +83,11 @@ describe('docs site', () => {
     expect(indexHtml).not.toContain('window.location.replace');
   });
 });
+
+test('built picker demo contains one page and a working bridge script', () => {
+  const demo = readFileSync(resolve(docsRoot, 'picker-demo.html'), 'utf8');
+  expect(demo.match(/<main>/g)).toHaveLength(1);
+  expect(demo.match(/<script nonce="site-demo">/g)).toHaveLength(2);
+  expect(demo).toContain('window.acquireVsCodeApi');
+  expect(demo).not.toContain('{{nonce}}');
+});

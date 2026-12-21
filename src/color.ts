@@ -29,9 +29,12 @@ export interface ResolvedSwatch {
   rgb: RgbColor;
 }
 
-const FUNCTION_PATTERN = /^\s*oklch\s*\(([\s\S]+)\)\s*$/i;
-const NUMBER_PATTERN = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(%|deg|grad|rad|turn)?$/i;
-const OKLCH_CHROMA_PERCENT_SCALE = 0.4;
+// Match only literal CSS channels. Nested functions are located by the scanner
+// but cannot be evaluated without a CSS context. Capture each unit separately.
+const number = String.raw`[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?`;
+const channelPattern = `(?:none|(${number})(%)?)`;
+const anglePattern = `(?:none|(${number})(deg|grad|rad|turn)?)`;
+const literal = new RegExp(String.raw`^\s*oklch\s*\(\s*${channelPattern}\s+${channelPattern}\s+${anglePattern}(?:\s*\/\s*(${channelPattern}))?\s*\)\s*$`, 'i');
 
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
@@ -45,209 +48,26 @@ const formatNumber = (value: number, digits = 4): string => {
   return fixed.replace(/(?:\.0+|(\.\d*?[1-9])0+)$/, '$1');
 };
 
-const splitTopLevel = (input: string): string[] => {
-  const tokens: string[] = [];
-  let current = '';
-  let depth = 0;
-
-  for (const character of input) {
-    if (character === '(') {
-      depth += 1;
-      current += character;
-      continue;
-    }
-
-    if (character === ')') {
-      depth = Math.max(0, depth - 1);
-      current += character;
-      continue;
-    }
-
-    if (depth === 0 && /\s/.test(character)) {
-      const trimmed = current.trim();
-      if (trimmed.length > 0) {
-        tokens.push(trimmed);
-      }
-      current = '';
-      continue;
-    }
-
-    current += character;
-  }
-
-  const trimmed = current.trim();
-  if (trimmed.length > 0) {
-    tokens.push(trimmed);
-  }
-
-  return tokens;
-};
-
-const splitAlpha = (input: string): [string, string | undefined] | null => {
-  let depth = 0;
-  let separatorIndex = -1;
-
-  for (let index = 0; index < input.length; index += 1) {
-    const character = input[index];
-    if (character === '(') {
-      depth += 1;
-      continue;
-    }
-
-    if (character === ')') {
-      depth = Math.max(0, depth - 1);
-      continue;
-    }
-
-    if (depth === 0 && character === '/') {
-      if (separatorIndex !== -1) {
-        return null;
-      }
-
-      separatorIndex = index;
-    }
-  }
-
-  if (separatorIndex === -1) {
-    return [input.trim(), undefined];
-  }
-
-  return [input.slice(0, separatorIndex).trim(), input.slice(separatorIndex + 1).trim()];
-};
-
-const parseToken = (token: string): { unit: string; value: number } | null => {
-  if (token.toLowerCase() === 'none') {
-    return { value: 0, unit: '' };
-  }
-
-  const match = token.match(NUMBER_PATTERN);
-  if (!match) {
-    return null;
-  }
-
-  return {
-    unit: match[2]?.toLowerCase() ?? '',
-    value: Number(match[1]),
-  };
-};
-
-const parseLightness = (token: string): number | null => {
-  const parsed = parseToken(token);
-  if (!parsed || !Number.isFinite(parsed.value)) {
-    return null;
-  }
-
-  if (parsed.unit === '%') {
-    return clamp(parsed.value / 100, 0, 1);
-  }
-
-  if (parsed.unit.length > 0) {
-    return null;
-  }
-
-  return clamp(parsed.value, 0, 1);
-};
-
-const parseChroma = (token: string): number | null => {
-  const parsed = parseToken(token);
-  if (!parsed || !Number.isFinite(parsed.value)) {
-    return null;
-  }
-
-  if (parsed.unit === '%') {
-    return Math.max(0, (parsed.value / 100) * OKLCH_CHROMA_PERCENT_SCALE);
-  }
-
-  if (parsed.unit.length > 0) {
-    return null;
-  }
-
-  return Math.max(0, parsed.value);
-};
-
-const parseHue = (token: string): number | null => {
-  const parsed = parseToken(token);
-  if (!parsed || !Number.isFinite(parsed.value)) {
-    return null;
-  }
-
-  switch (parsed.unit) {
-    case '':
-    case 'deg':
-      return wrapDegrees(parsed.value);
-    case 'grad':
-      return wrapDegrees(parsed.value * 0.9);
-    case 'rad':
-      return wrapDegrees(parsed.value * (180 / Math.PI));
-    case 'turn':
-      return wrapDegrees(parsed.value * 360);
-    default:
-      return null;
-  }
-};
-
-const parseAlpha = (token: string): number | null => {
-  const parsed = parseToken(token);
-  if (!parsed || !Number.isFinite(parsed.value)) {
-    return null;
-  }
-
-  if (parsed.unit === '%') {
-    return clamp(parsed.value / 100, 0, 1);
-  }
-
-  if (parsed.unit.length > 0) {
-    return null;
-  }
-
-  return clamp(parsed.value, 0, 1);
-};
-
 export const parseOklch = (input: string): ParsedOklch | null => {
-  const functionMatch = input.match(FUNCTION_PATTERN);
-  if (!functionMatch) {
-    return null;
-  }
-
-  const body = functionMatch[1];
-  if (body === undefined) {
-    return null;
-  }
-
-  const split = splitAlpha(body);
-  if (!split) {
-    return null;
-  }
-
-  const [channelsSource, alphaSource] = split;
-  if (channelsSource.includes(',')) {
-    return null;
-  }
-
-  const channels = splitTopLevel(channelsSource);
-  if (channels.length !== 3) {
-    return null;
-  }
-
-  const [lightnessToken, chromaToken, hueToken] = channels as [string, string, string];
-  const lightness = parseLightness(lightnessToken);
-  const chroma = parseChroma(chromaToken);
-  const hueDegrees = parseHue(hueToken);
-  const alpha = alphaSource === undefined ? 1 : parseAlpha(alphaSource);
-
-  if (lightness === null || chroma === null || hueDegrees === null || alpha === null) {
-    return null;
-  }
-
+  const parts = literal.exec(input);
+  if (!parts) return null;
+  const lightness = Number(parts[1] ?? 0) / (parts[2] ? 100 : 1);
+  const chroma = Number(parts[3] ?? 0) / (parts[4] ? 250 : 1);
+  const hue = Number(parts[5] ?? 0);
+  const alpha = parts[7] === undefined ? 1 : Number(parts[8] ?? 0) / (parts[9] ? 100 : 1);
+  if (!Number.isFinite(lightness) || !Number.isFinite(chroma) || !Number.isFinite(hue) || !Number.isFinite(alpha)) return null;
+  const unit = parts[6]?.toLowerCase();
+  const degrees = unit === 'turn' ? (hue % 1) * 360 : unit === 'grad' ? (hue % 400) * .9
+    : unit === 'rad' ? (hue % (2 * Math.PI)) * (180 / Math.PI) : hue;
   return {
-    alpha,
-    chroma,
-    hueDegrees,
-    lightness,
+    alpha: clamp(alpha, 0, 1),
+    chroma: Math.max(0, chroma),
+    hueDegrees: wrapDegrees(degrees),
+    lightness: clamp(lightness, 0, 1),
   };
 };
 
-const linearToSrgb = (channel: number): number => {
+export const linearToSrgb = (channel: number): number => {
   const clamped = clamp(channel, 0, 1);
   if (clamped <= 0.0031308) {
     return 12.92 * clamped;
@@ -256,7 +76,7 @@ const linearToSrgb = (channel: number): number => {
   return (1.055 * (clamped ** (1 / 2.4))) - 0.055;
 };
 
-const isInLinearSrgbGamut = ({ blue, green, red }: LinearRgbColor): boolean => (
+export const isInLinearSrgbGamut = ({ blue, green, red }: LinearRgbColor): boolean => (
   red >= -1e-7
   && red <= 1 + 1e-7
   && green >= -1e-7
@@ -268,7 +88,7 @@ const isInLinearSrgbGamut = ({ blue, green, red }: LinearRgbColor): boolean => (
 export const isOklchInSrgbGamut = (parsed: ParsedOklch): boolean => isInLinearSrgbGamut(oklchToLinearSrgb(parsed));
 
 // At fixed L and H, each LMS component before cubing is linear in C.
-const hueDirection = (degrees: number) => {
+export const hueDirection = (degrees: number) => {
   const angle = degrees * (Math.PI / 180);
   const a = Math.cos(angle);
   const b = Math.sin(angle);
@@ -281,7 +101,7 @@ const hueDirection = (degrees: number) => {
 type Direction = ReturnType<typeof hueDirection>;
 const cube = (x: number): number => x * x * x;
 
-const linearAt = (lightness: number, chroma: number, direction: Direction, alpha: number): LinearRgbColor => {
+export const linearAt = (lightness: number, chroma: number, direction: Direction, alpha: number): LinearRgbColor => {
   const l = cube(lightness + direction.l * chroma);
   const m = cube(lightness + direction.m * chroma);
   const s = cube(lightness + direction.s * chroma);

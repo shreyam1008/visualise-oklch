@@ -25,3 +25,5 @@ PUBLISHING.md
 bun.lock
 CHANGELOG.md
 .artifacts/**
+images/**
+out/**

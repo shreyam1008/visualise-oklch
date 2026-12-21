@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /* eslint-disable unicorn/require-post-message-target-origin -- This is the VS Code webview bridge. */
-import { isOklchInSrgbGamut, maxSrgbChroma, oklchToClippedSrgb, oklchToSrgb, parseOklch, rgbToHex, type ParsedOklch } from './color';
+import { isOklchInSrgbGamut, maxSrgbChroma, oklchToSrgb, parseOklch, rgbToHex, type ParsedOklch } from './color';
+import { paintPlane } from './plane';
 import { buildOklchEdit, isPickerColor } from './picker';
 
 declare function acquireVsCodeApi(): {
@@ -50,27 +51,13 @@ const gradient = (key: keyof ParsedOklch, max: number): string => {
   }
   return `linear-gradient(to right,${stops.join(',')})`;
 };
+const image = context.createImageData(canvas.width, canvas.height);
 const drawPlane = (): void => {
   const nextKey = `${color!.hueDegrees}:${chromaScale}`;
   if (planeKey === nextKey) { return; }
   planeKey = nextKey;
-  const pixels = context.createImageData(canvas.width, canvas.height);
-  for (let y = 0; y < canvas.height; y += 1) {
-    for (let x = 0; x < canvas.width; x += 1) {
-      const sample = { lightness: 1 - y / (canvas.height - 1), chroma: x / (canvas.width - 1) * chromaScale, hueDegrees: color!.hueDegrees, alpha: 1 };
-      const rgb = oklchToClippedSrgb(sample);
-      const striped = !isOklchInSrgbGamut(sample);
-      const stripe = (x + y) % 8 < 3;
-      const offset = (y * canvas.width + x) * 4;
-      const channels = [rgb.red, rgb.green, rgb.blue];
-      for (let channel = 0; channel < 3; channel += 1) {
-        const value = channels[channel]! * 255;
-        pixels.data[offset + channel] = striped ? value * 0.4 + (stripe ? 30 : 90) : value;
-      }
-      pixels.data[offset + 3] = 255;
-    }
-  }
-  context.putImageData(pixels, 0, 0);
+  paintPlane(image.data, canvas.width, canvas.height, color!.hueDegrees, chromaScale, true);
+  context.putImageData(image, 0, 0);
 };
 const render = (): void => {
   frame = 0;

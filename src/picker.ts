@@ -128,7 +128,7 @@ export const buildOklchEdit = (source: string, next: ParsedOklch): string => {
   const open = source.indexOf('(') + 1;
   const close = source.lastIndexOf(')');
   let index = 0;
-  let body = source.slice(open, close).replace(/[^\s/]+/g, token => {
+  let body = source.slice(open, close).replaceAll(/[^\s/]+/g, token => {
     const key = keys[index++]!;
     if (next[key] === original[key]) return token;
     const unit = token.match(/(?:%|deg|grad|rad|turn)$/i)?.[0] ?? '';
