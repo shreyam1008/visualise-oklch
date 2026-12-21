@@ -199,19 +199,18 @@ class OklchDocumentColorProvider implements vscode.DocumentColorProvider {
 }
 
 class OklchDecorationController implements vscode.Disposable {
-  readonly #configChangeDisposable: vscode.Disposable;
+  readonly #subscriptions: vscode.Disposable[] = [];
   readonly #decorationEntries = new Map<string, DecorationEntry>();
   readonly #editorState = new WeakMap<vscode.TextEditor, AppliedDecorationState>();
   readonly #literalCache = new LruCache<string, ResolvedSwatch | null>(1_024);
   readonly #timers = new Map<vscode.TextEditor, NodeJS.Timeout>();
   readonly #visibleEditors = new Set<vscode.TextEditor>();
 
-  #config: ExtensionConfig = getConfig();
-  #configVersion = 0;
-  #nativeColorDecoratorsEnabled = vscode.workspace.getConfiguration('editor').get<boolean>('colorDecorators', true);
+  readonly #config: ExtensionConfig;
 
-  constructor(context: vscode.ExtensionContext) {
-    context.subscriptions.push(
+  constructor(config: ExtensionConfig) {
+    this.#config = config;
+    this.#subscriptions.push(
       vscode.window.onDidChangeActiveTextEditor((editor) => {
         if (editor) {
           this.#visibleEditors.add(editor);
@@ -251,34 +250,11 @@ class OklchDecorationController implements vscode.Disposable {
           }
         }
       }),
-      vscode.commands.registerCommand(`${CONFIG_NAMESPACE}.refresh`, () => {
-        for (const editor of vscode.window.visibleTextEditors) {
-          this.#visibleEditors.add(editor);
-          this.schedule(editor, 0);
-        }
-      }),
-      this,
     );
+    this.refresh();
+  }
 
-    this.#configChangeDisposable = vscode.workspace.onDidChangeConfiguration((event) => {
-      if (!event.affectsConfiguration(CONFIG_NAMESPACE) && !event.affectsConfiguration('editor.colorDecorators')) {
-        return;
-      }
-
-      this.#config = getConfig();
-      this.#nativeColorDecoratorsEnabled = vscode.workspace.getConfiguration('editor').get<boolean>('colorDecorators', true);
-      this.#configVersion += 1;
-      this.#literalCache.clear();
-
-      for (const editor of vscode.window.visibleTextEditors) {
-        this.clearEditor(editor);
-        this.#visibleEditors.add(editor);
-        this.schedule(editor, 0);
-      }
-    });
-
-    context.subscriptions.push(this.#configChangeDisposable);
-
+  refresh(): void {
     for (const editor of vscode.window.visibleTextEditors) {
       this.#visibleEditors.add(editor);
       this.schedule(editor, 0);
@@ -301,7 +277,7 @@ class OklchDecorationController implements vscode.Disposable {
     this.#timers.clear();
     this.#visibleEditors.clear();
     this.#decorationEntries.clear();
-    this.#configChangeDisposable.dispose();
+    for (const subscription of this.#subscriptions.splice(0)) subscription.dispose();
   }
 
   private buildHoverMessage(match: ResolvedRangeMatch): vscode.MarkdownString {
@@ -313,8 +289,7 @@ class OklchDecorationController implements vscode.Disposable {
   }
 
   private canRenderCustomDecorations(document: vscode.TextDocument): boolean {
-    return SUPPORTED_LANGUAGE_IDS.has(document.languageId)
-      && shouldUseCustomDecorations(this.#config.enabled, this.#nativeColorDecoratorsEnabled);
+    return SUPPORTED_LANGUAGE_IDS.has(document.languageId);
   }
 
   private clearEditor(editor: vscode.TextEditor): void {
@@ -431,7 +406,7 @@ class OklchDecorationController implements vscode.Disposable {
     const rangeKey = scanRanges
       .map((range) => `${range.start.line}:${range.start.character}-${range.end.line}:${range.end.character}`)
       .join('|');
-    const renderKey = `${this.#configVersion}:${editor.document.version}:${rangeKey}`;
+    const renderKey = `${editor.document.version}:${rangeKey}`;
     const previousState = this.#editorState.get(editor);
     if (previousState?.renderKey === renderKey) {
       return;
@@ -541,7 +516,24 @@ class OklchDecorationController implements vscode.Disposable {
 let controller: OklchDecorationController | undefined;
 
 export const activate = (context: vscode.ExtensionContext): void => {
-  controller = new OklchDecorationController(context);
+  // Native previews need no scroll, split-editor, or fallback edit listeners.
+  // Replacing the controller on configuration changes clears every timer and
+  // decoration before the next mode starts.
+  const configure = () => {
+    deactivate();
+    const native = vscode.workspace.getConfiguration('editor').get<boolean>('colorDecorators', true);
+    if (native) return;
+    const config = getConfig();
+    if (shouldUseCustomDecorations(config.enabled, native)) controller = new OklchDecorationController(config);
+  };
+  configure();
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration(CONFIG_NAMESPACE) || event.affectsConfiguration('editor.colorDecorators')) configure();
+    }),
+    vscode.commands.registerCommand(`${CONFIG_NAMESPACE}.refresh`, () => controller?.refresh()),
+    { dispose: deactivate },
+  );
   context.subscriptions.push(vscode.languages.registerColorProvider(SUPPORTED_DOCUMENT_SELECTOR, new OklchDocumentColorProvider(context)));
   context.subscriptions.push(registerOklchEditor(context));
   context.subscriptions.push(vscode.languages.registerHoverProvider(SUPPORTED_DOCUMENT_SELECTOR, { provideHover: provideOklchHover }));

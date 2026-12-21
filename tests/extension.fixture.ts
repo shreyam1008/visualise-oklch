@@ -26,6 +26,8 @@ const editor = {
   },
 };
 let refresh: () => void;
+let native = false;
+let configurationChanged: (event: { affectsConfiguration: () => boolean }) => void;
 let provider: vscode.DocumentColorProvider;
 const listeners = new Set<(event: vscode.TextDocumentChangeEvent) => void>();
 mock.module('vscode', () => ({
@@ -35,8 +37,12 @@ mock.module('vscode', () => ({
   DecorationRangeBehavior: { ClosedClosed: 1 },
   MarkdownString: class { appendMarkdown() {} appendCodeblock() {} },
   workspace: {
-    getConfiguration: () => ({ get: (key: string, fallback: unknown) => key === 'colorDecorators' ? false : fallback }),
-    onDidChangeConfiguration: noop, onDidChangeTextDocument: (handler: (event: vscode.TextDocumentChangeEvent) => void) => {
+    getConfiguration: () => ({ get: (key: string, fallback: unknown) => key === 'colorDecorators' ? native : fallback }),
+    onDidChangeConfiguration: (fn: typeof configurationChanged) => {
+      configurationChanged = fn;
+      return noop();
+    },
+    onDidChangeTextDocument: (handler: (event: vscode.TextDocumentChangeEvent) => void) => {
       listeners.add(handler);
       return { dispose: () => listeners.delete(handler) };
     }, onDidCloseTextDocument: noop,
@@ -65,6 +71,36 @@ async function render(text: string) {
   await Bun.sleep(5);
   return [...applied.values()].reduce((sum, count) => sum + count, 0);
 }
+
+test('native mode releases fallback listeners, swatches and queued renders', async () => {
+  native = true;
+  const subscriptions: vscode.Disposable[] = [];
+  const initial = listeners.size;
+  activate({ subscriptions } as unknown as vscode.ExtensionContext);
+  const reconfigure = () => configurationChanged({ affectsConfiguration: () => true });
+  try {
+    expect(listeners.size).toBe(initial + 1);
+    expect(await render('oklch(50% .2 20)')).toBe(0);
+    native = false;
+    reconfigure();
+    expect(listeners.size).toBe(initial + 2);
+    expect(await render('oklch(50% .2 20)')).toBe(1);
+    refresh();
+    native = true;
+    reconfigure();
+    await Bun.sleep(5);
+    expect(applied.size).toBe(0);
+    expect(listeners.size).toBe(initial + 1);
+    native = false;
+    reconfigure();
+    expect(await render('oklch(50% .2 20)')).toBe(1);
+  } finally {
+    deactivate();
+    for (const subscription of subscriptions) subscription.dispose();
+    native = false;
+  }
+  expect(listeners.size).toBe(initial);
+});
 
 test('the preview limit counts rendered colors, including after unsupported CSS expressions', async () => {
   activate({ subscriptions: [] } as unknown as vscode.ExtensionContext);
