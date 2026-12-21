@@ -56,6 +56,7 @@
   "activationEvents": [
     "onCommand:visualiseOklch.refresh",
     "onCommand:visualiseOklch.editColor",
+    "onCommand:visualiseOklch.convertToOklch",
     "onLanguage:astro",
     "onLanguage:css",
     "onLanguage:html",
@@ -86,6 +87,10 @@
       {
         "command": "visualiseOklch.refresh",
         "title": "Visualise OKLCH: Refresh Previews"
+      },
+      {
+        "command": "visualiseOklch.convertToOklch",
+        "title": "Visualise OKLCH: Convert to OKLCH"
       }
     ],
     "menus": {
@@ -94,6 +99,11 @@
           "command": "visualiseOklch.editColor",
           "when": "editorTextFocus",
           "group": "1_modification@20"
+        },
+        {
+          "command": "visualiseOklch.convertToOklch",
+          "when": "editorTextFocus && !editorReadonly",
+          "group": "1_modification@21"
         }
       ]
     },

@@ -3,7 +3,7 @@ import { formatHslCss, formatNormalizedOklch, formatRgbCss, isOklchInSrgbGamut, 
 const clamp = (n: number, min = 0, max = 1): number => Math.max(min, Math.min(max, n));
 const number = (token: string, scale = 1): number => token.endsWith('%') ? Number(token.slice(0, -1)) * scale / 100 : Number(token);
 const scalar = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%?$/i;
-const fmt = (n: number): string => String(Number(n.toFixed(5)));
+const fmt = (n: number, digits = 5): string => String(Number(n.toFixed(digits)));
 const hue = (token: string): number | undefined => parseOklch(`oklch(0.5 0.1 ${token})`)?.hueDegrees;
 
 export const hslToRgb = (h: number, s: number, l: number, alpha: number): RgbColor => {
@@ -50,6 +50,7 @@ export const parseColorInput = (input: string): ParsedOklch | null => {
     const l = number(a), labA = number(b, 0.4), labB = number(c, 0.4);
     if (![l, labA, labB].every((v) => Number.isFinite(v))) { return null; }
     const chroma = Math.hypot(labA, labB);
+    if (!Number.isFinite(chroma)) return null;
     return { lightness: clamp(l), chroma, hueDegrees: (Math.atan2(labB, labA) * 180 / Math.PI + 360) % 360, alpha };
   } else {
     const h = hue(a);
@@ -78,7 +79,7 @@ export const colorFormats = (color: ParsedOklch): Record<string, string> => {
   const alpha = color.alpha < 1 ? ` / ${fmt(color.alpha * 100)}%` : '';
   return {
     oklch: formatNormalizedOklch(color), hex: rgbToHex(rgb), rgb: formatRgbCss(rgb), hsl: formatHslCss(hsl),
-    oklab: `oklab(${fmt(color.lightness)} ${fmt(color.chroma * Math.cos(angle))} ${fmt(color.chroma * Math.sin(angle))}${alpha})`,
+    oklab: `oklab(${fmt(color.lightness, 10)} ${fmt(color.chroma * Math.cos(angle), 10)} ${fmt(color.chroma * Math.sin(angle), 10)}${alpha})`,
     hwb: `hwb(${fmt(hsl.hueDegrees)} ${fmt(Math.min(rgb.red, rgb.green, rgb.blue) * 100)}% ${fmt((1 - Math.max(rgb.red, rgb.green, rgb.blue)) * 100)}%${alpha})`,
   };
 };
@@ -114,3 +115,4 @@ export const srgbFallbackLch = (color: ParsedOklch): string => {
 export { isOklchInSrgbGamut, oklchToSrgb, rgbToHsl, maxSrgbChroma } from './color';
 
 export { paintPlane } from './plane';
+export { inP3, contrastRatio, scale, tokens } from './tools';

@@ -9,11 +9,10 @@ window.acquireVsCodeApi = () => ({
  postMessage: message => {
   if (message.type === 'ready') setTimeout(() => {
    window.dispatchEvent(new MessageEvent('message', {data:{type:'init',id:'website-demo',source:'oklch(62% 0.35 260 / 80%)'}}));
-   document.querySelector('#status').textContent = 'Browser demo of the extension picker. No editor or file is connected.';
+   document.querySelector('#status').textContent = 'Browser demo. Changes and favorites last until you reload. No file is connected.';
   }, 0);
   if (message.type === 'apply') {
-   const c = message.color;
-   const source = 'oklch(' + Number((c.lightness*100).toFixed(3)) + '% ' + Number(c.chroma.toFixed(4)) + ' ' + Number(c.hueDegrees.toFixed(3)) + ' / ' + Number((c.alpha*100).toFixed(2)) + '%)';
+   const source = document.querySelector('#output').textContent;
    window.dispatchEvent(new MessageEvent('message', {data:{type:'applied',source}}));
    document.querySelector('#status').textContent = 'Applied to this demo only. No file changed. In VS Code, Apply makes one undoable edit.';
   }

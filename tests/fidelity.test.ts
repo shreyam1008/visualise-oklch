@@ -35,3 +35,13 @@ test('editing keeps the authored layout and unchanged units and alpha', () => {
   expect(buildOklchEdit(source, { ...parseOklch(source)!, hueDegrees: 270 }))
     .toBe('OKLCH(.75\n  30%  0.75turn / .456789)');
 });
+
+test('Oklab blue retains precision and invalid huge chroma is rejected', () => {
+  const css = colorFormats(parseColorInput('#0000ff')!).oklab!;
+  expect(colorFormats(parseColorInput(css)!).hex).toBe('#0000ff');
+  expect(parseColorInput('oklab(50% 1.5e308 1.5e308)')).toBeNull();
+  for (const [lightness,hueDegrees] of [[.77,22],[.44,352]] as const) {
+    const color = { lightness, hueDegrees, chroma: maxSrgbChroma(lightness,hueDegrees,.4), alpha: 1 };
+    expect(isOklchInSrgbGamut(parseOklch(formatNormalizedOklch(color))!)).toBe(true);
+  }
+});

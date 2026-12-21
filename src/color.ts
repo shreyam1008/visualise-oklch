@@ -113,7 +113,7 @@ export const linearAt = (lightness: number, chroma: number, direction: Direction
   };
 };
 
-const oklchToLinearSrgb = ({ alpha, chroma, hueDegrees, lightness }: ParsedOklch): LinearRgbColor =>
+export const oklchToLinearSrgb = ({ alpha, chroma, hueDegrees, lightness }: ParsedOklch): LinearRgbColor =>
   linearAt(lightness, chroma, hueDirection(hueDegrees), alpha);
 
 function searchBoundary(lightness: number, direction: Direction, high: number, allowNegativeRed: boolean): number {
@@ -125,7 +125,8 @@ function searchBoundary(lightness: number, direction: Direction, high: number, a
     if (isInLinearSrgbGamut(sample)) low = mid;
     else high = mid;
   }
-  return low;
+  const safe = Math.max(0, low - 1e-9);
+  return isInLinearSrgbGamut(linearAt(lightness, safe, direction, 1)) ? safe : low;
 }
 
 export const maxSrgbChroma = (lightness: number, hueDegrees: number, upperBound = 0.5): number => {
@@ -244,7 +245,7 @@ const LIGHT_EDITOR_LUMINANCE = 0.985;
 const DARK_OUTLINE_RGB = '15, 23, 42';
 const LIGHT_OUTLINE_RGB = '255, 255, 255';
 
-const relativeLuminanceFor = ({ blue, green, red }: RgbColor): number => {
+export const relativeLuminanceFor = ({ blue, green, red }: RgbColor): number => {
   const linearRed = srgbChannelToLinear(red);
   const linearGreen = srgbChannelToLinear(green);
   const linearBlue = srgbChannelToLinear(blue);

@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 /* eslint-disable unicorn/require-post-message-target-origin -- This is the VS Code webview bridge. */
-import { isOklchInSrgbGamut, maxSrgbChroma, oklchToSrgb, parseOklch, rgbToHex, type ParsedOklch } from './color';
+import { formatNormalizedOklch, isOklchInSrgbGamut, maxSrgbChroma, oklchToSrgb, parseOklch, rgbToHex, type ParsedOklch } from './color';
+import { contrastRatio, inP3, scale as generateScale, tokens } from './tools';
+import type { Library } from './library';
 import { paintPlane } from './plane';
 import { buildOklchEdit, isPickerColor } from './picker';
 
@@ -51,12 +53,19 @@ const gradient = (key: keyof ParsedOklch, max: number): string => {
   }
   return `linear-gradient(to right,${stops.join(',')})`;
 };
+const space = element<HTMLSelectElement>('space');
+const background = element<HTMLInputElement>('background');
+const palette = element<HTMLDetailsElement>('palette');
+const format = element<HTMLSelectElement>('format');
+const output = element<HTMLTextAreaElement>('tokens');
+const remember = element<HTMLInputElement>('remember');
+let library: Library = { favorites: [], recent: [], remember: false };
 const image = context.createImageData(canvas.width, canvas.height);
 const drawPlane = (): void => {
-  const nextKey = `${color!.hueDegrees}:${chromaScale}`;
+  const nextKey = `${color!.hueDegrees}:${chromaScale}:${space.value}`;
   if (planeKey === nextKey) { return; }
   planeKey = nextKey;
-  paintPlane(image.data, canvas.width, canvas.height, color!.hueDegrees, chromaScale, true);
+  paintPlane(image.data, canvas.width, canvas.height, color!.hueDegrees, chromaScale, true, space.selectedIndex === 1);
   context.putImageData(image, 0, 0);
 };
 const render = (): void => {
@@ -72,8 +81,20 @@ const render = (): void => {
     const opaque = rgbToHex(oklchToSrgb({ ...color, alpha: 1 }));
     element('alpha-track').style.background = `linear-gradient(to right,transparent,${opaque}),repeating-conic-gradient(#888 0% 25%,#bbb 0% 50%) 0/12px 12px`;
   }
-  element('preview').style.background = rgbToHex(oklchToSrgb(color));
-  element('output').textContent = buildOklchEdit(source, color);
+  const text = buildOklchEdit(source, color);
+  element('preview').style.backgroundColor = text;
+  element('original').style.backgroundColor = source;
+  element('output').textContent = text;
+  const rgb = oklchToSrgb(color);
+  const ratio = contrastRatio(rgb, background.value);
+  element('sample').style.background = background.value;
+  element('sample').style.color = rgbToHex(rgb);
+  element('score').textContent = `${Math.floor(ratio * 100) / 100}:1 · ${ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'Large text only' : 'Below AA'}`;
+  if (palette.open) {
+    const ramp = generateScale(color);
+    swatches('steps', ramp.map(item => item.css));
+    output.value = tokens(ramp, format.selectedIndex === 1);
+  }
   const marker = element('marker');
   marker.style.left = `${color.chroma / chromaScale * 100}%`;
   marker.style.top = `${(1 - color.lightness) * 100}%`;
@@ -84,12 +105,54 @@ const render = (): void => {
   const inGamut = isOklchInSrgbGamut(color);
   const gamut = element('gamut');
   gamut.dataset.out = String(!inGamut);
-  gamut.textContent = `${inGamut ? 'Inside sRGB' : 'Outside sRGB — original chroma is preserved'}. Chroma limit at this L and H: ${boundary.toFixed(4)}.`;
+  gamut.textContent = `${inGamut ? 'Inside sRGB' : inP3(color) ? 'Display P3 only' : 'Outside Display P3'}. sRGB chroma limit ${boundary.toFixed(4)}.`;
   element<HTMLButtonElement>('fit').disabled = inGamut || busy;
-  apply.disabled = busy || !valid() || buildOklchEdit(source, color) === source;
+  apply.disabled = busy || !valid() || text === source;
   api.setState({ id, color });
 };
 const schedule = (): void => { if (!frame) { frame = requestAnimationFrame(render); } };
+for (const field of [space, background, format]) field.addEventListener('input', schedule);
+palette.addEventListener('toggle', schedule);
+function swatches(container: string, values: string[]) {
+  element(container).replaceChildren(...values.map(css => {
+    const button = document.createElement('button');
+    button.title = css;
+    button.setAttribute('aria-label', css);
+    button.style.background = css;
+    button.addEventListener('click', () => {
+      color = parseOklch(css)!;
+      setControls();
+      schedule();
+      status('Previewing selected color.');
+    });
+    return button;
+  }));
+}
+function refreshLibrary() {
+  remember.checked = library.remember;
+  swatches('favorites', library.favorites);
+  swatches('recent', library.recent);
+}
+function save(key: 'recent' | 'favorites', value?: string) {
+  library[key] = value ? [value, ...library[key].filter(css => css !== value)].slice(0, 12) : [];
+  api.postMessage({ type: 'library', ...library });
+  refreshLibrary();
+}
+remember.addEventListener('change', () => {
+  library.remember = remember.checked;
+  save('recent');
+});
+element('favorite').addEventListener('click', () => { if (color) save('favorites', formatNormalizedOklch(color)); });
+element('clear').addEventListener('click', () => save('favorites'));
+element('copy').addEventListener('click', async () => {
+  output.select();
+  try {
+    await navigator.clipboard.writeText(output.value);
+    status('Scale copied.');
+  } catch {
+    status('Scale selected. Use the keyboard to copy.');
+  }
+});
 keys.forEach((key, index) => {
   const range = ranges[index]!;
   const number = numbers[index]!;
@@ -163,14 +226,20 @@ apply.addEventListener('click', () => {
   api.postMessage({ type: 'apply', color });
 });
 window.addEventListener('message', (event: MessageEvent) => {
-  const message = event.data as { type: string; id?: string; source?: string; text?: string };
+  const message = event.data as { type: string; library?: Library; count?: number; id?: string; source?: string; text?: string };
   if (message.type === 'init' && message.source && message.id) {
     source = message.source; id = message.id;
+    if (message.count && message.count > 1) {
+      element('selection').textContent = `${message.count} colors. Preview shows the first. Apply sets only edited channels across all colors.`;
+    }
+    if (message.library) library = message.library;
+    refreshLibrary();
     const saved = api.getState();
     color = saved?.id === id && isPickerColor(saved.color) ? saved.color : parseOklch(source) ?? undefined;
     setControls(); schedule();
   } else if (message.type === 'applied' && message.source) {
     source = message.source;
+    if (library.remember) save('recent', formatNormalizedOklch(parseOklch(source)!));
     busy = false;
     // Keep any subsequent slider changes as the next pending edit.
     status('Applied to the document. Undo in the text editor to revert. Save the file when ready.');

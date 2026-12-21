@@ -1,5 +1,6 @@
 import { beforeEach, expect, mock, test } from 'bun:test';
 import type * as vscode from 'vscode';
+import { parseOklch, oklchToSrgb, rgbToHex } from '../src/color';
 
 class Position {
   constructor(readonly line: number, readonly character: number) {}
@@ -11,6 +12,7 @@ class Disposable {
   constructor(readonly dispose: () => void) {}
 }
 let invoke: (target?: { uri: string; version: number; offset: number; source: string }) => void;
+let convert: () => Promise<void>;
 let receive: (message: unknown) => Promise<void>;
 let source = '';
 let disposed: () => void;
@@ -18,7 +20,7 @@ let editCount = 0;
 let editOptions: unknown;
 let rejectEdit = false;
 let panelCount = 0;
-const messages: { type: string; source?: string; text?: string }[] = [];
+const messages: { type: string; source?: string; text?: string; count?: number }[] = [];
 const document = {
   uri: { toString: () => 'file:///palette.json' },
   version: 1, lineCount: 1, isClosed: false,
@@ -27,7 +29,16 @@ const document = {
   lineAt: () => ({ range: new Range(new Position(0, 0), new Position(0, source.length)) }),
   getText: (range?: Range) => range ? source.slice(range.start.character, range.end.character) : source,
 };
+function cursor(offset: number, length = 0) {
+  const start = new Position(0, offset);
+  const end = new Position(0, offset + length);
+  return { start, end, active: end, isEmpty: length === 0 };
+}
+let selections: ReturnType<typeof cursor>[] = [];
 const editor = {
+  get selections() {
+    return selections.length > 0 ? selections : [cursor(editor.selection.active.character)];
+  },
   document, selection: { active: new Position(0, 18) },
   edit: (callback: (builder: { replace: (range: Range, text: string) => void }) => void, options: unknown) => {
     editCount += 1; editOptions = options;
@@ -43,7 +54,11 @@ mock.module('vscode', () => ({
   Hover: class { constructor(readonly contents: unknown, readonly range: Range) {} },
   ViewColumn: { Beside: 2 }, Uri: { joinPath: (_uri: unknown, ...paths: string[]) => paths.join('/') },
   workspace: { getConfiguration: () => ({ get: (_key: string, fallback: unknown) => fallback }) },
-  commands: { registerCommand: (_id: string, callback: () => void) => { invoke = callback; return new Disposable(() => {}); } },
+  commands: { registerCommand: (id: string, callback: () => Promise<void>) => {
+    if (id === 'visualiseOklch.editColor') invoke = callback;
+    if (id === 'visualiseOklch.convertToOklch') convert = callback;
+    return new Disposable(() => {});
+  } },
   window: {
     activeTextEditor: editor,
     visibleTextEditors: [editor],
@@ -60,6 +75,7 @@ mock.module('vscode', () => ({
 }));
 const { registerOklchEditor, provideOklchHover } = await import('../src/oklchEditor');
 beforeEach(() => {
+  selections = [];
   source = '--brand: oklch(62% 0.35 260 / 80%);';
   document.version = 1; document.isClosed = false;
   editCount = 0; rejectEdit = false; messages.length = 0;
@@ -108,6 +124,7 @@ test('failed edits report failure and leave original source intact', async () =>
 test('hover action targets the hovered color instead of the cursor', async () => {
   source = 'oklch(50% 0.1 10) oklch(70% 0.2 200)';
   editor.selection.active = new Position(0, 3);
+  selections = [cursor(3), cursor(25)];
   const hover = provideOklchHover(document as unknown as vscode.TextDocument, new Position(0, 25) as vscode.Position, { isCancellationRequested: false } as vscode.CancellationToken);
   const markdown = hover?.contents as unknown as { value: string; isTrusted: unknown };
   expect(markdown.isTrusted).toEqual({ enabledCommands: ['visualiseOklch.editColor'] });
@@ -116,6 +133,7 @@ test('hover action targets the hovered color instead of the cursor', async () =>
   invoke(target);
   await receive({ type: 'ready' });
   expect(messages.at(-1)?.source).toBe('oklch(70% 0.2 200)');
+  expect(messages.at(-1)?.count).toBe(1);
   await receive({ type: 'apply', color });
   expect(source).toBe('oklch(50% 0.1 10) oklch(62% 0.2 260 / 80%)');
   editor.selection.active = new Position(0, 18);
@@ -135,4 +153,74 @@ test('stale hover links cannot open a picker for shifted content', () => {
   expect(panelCount).toBe(before);
   invoke({ ...target, version: document.version, source: 'oklch(0% 0 0)' });
   expect(panelCount).toBe(before);
+});
+
+test('multi-edit changes only edited channels, rebases offsets and keeps primary cursor order', async () => {
+  source = 'oklch(31% 25% .5turn / 60%); OKLCH(62% .35 260 / 80%)';
+  selections = [cursor(source.indexOf('260')), cursor(1), cursor(2)];
+  invoke();
+  await receive({ type: 'ready' });
+  expect(messages.at(-1)?.count).toBe(2);
+  expect(messages.at(-1)?.source).toBe('OKLCH(62% .35 260 / 80%)');
+  await receive({ type: 'apply', color });
+  expect(source).toBe('oklch(31% 50% .5turn / 60%); OKLCH(62% 0.2 260 / 80%)');
+  expect(editCount).toBe(1);
+  expect(editOptions).toEqual({ undoStopBefore: true, undoStopAfter: true });
+  await receive({ type: 'apply', color: { ...color, hueDegrees: 90, alpha: 1 } });
+  expect(source).toBe('oklch(31% 50% 0.25turn); OKLCH(62% 0.2 90)');
+  expect(editCount).toBe(2);
+  expect(messages.at(-1)?.source).toBe('OKLCH(62% 0.2 90)');
+});
+
+test('multi-edit refuses a stale secondary target and any missing cursor', async () => {
+  source = 'oklch(62% .35 260 / 80%); oklch(20% .1 80)';
+  const before = panelCount;
+  selections = [cursor(2), cursor(source.indexOf(';') + 1)];
+  invoke();
+  expect(panelCount).toBe(before);
+  selections = [cursor(2), cursor(source.indexOf('20%'))];
+  invoke();
+  source = source.replace('20%', '30%');
+  await receive({ type: 'apply', color });
+  expect(messages.at(-1)?.type).toBe('error');
+  expect(editCount).toBe(0);
+});
+
+test('convert accepts mixed CSS selections and cursors, preserving whitespace and alpha', async () => {
+  source = '  #00f8  ; rgb(255, 0, 0); hsl(120 100% 50%); #12345678';
+  selections = [cursor(0, 9), cursor(3), cursor(source.indexOf('255')), cursor(source.indexOf('120')), cursor(source.length)];
+  await convert();
+  expect(source.startsWith('  oklch(')).toBe(true);
+  expect(source).toContain(')  ;');
+  expect(source.split(';').map(s => rgbToHex(oklchToSrgb(parseOklch(s)!)))).toEqual([
+    '#0000ff88', '#ff0000', '#00ff00', '#12345678',
+  ]);
+  expect(editCount).toBe(1);
+  expect(editOptions).toEqual({ undoStopBefore: true, undoStopAfter: true });
+});
+
+test('convert is atomic for invalid, partial and already-OKLCH input', async () => {
+  for (const text of ['#abc; var(--color)', '#abc; #abcdex', '#abc; myrgb(0 0 0)']) {
+    source = text;
+    selections = [cursor(1), cursor(9)];
+    await convert();
+    expect(source).toBe(text);
+  }
+  source = '#abcdef';
+  selections = [cursor(0, 4)];
+  await convert();
+  expect(source).toBe('#abcdef');
+  source = 'OKLCH(62% .35 260 / 80%)';
+  selections = [cursor(3)];
+  await convert();
+  expect(editCount).toBe(0);
+});
+
+test('a selected numeric channel still opens its surrounding OKLCH picker', async () => {
+  selections = [cursor(source.indexOf('0.35'), 4)];
+  const before = panelCount;
+  invoke();
+  expect(panelCount).toBe(before + 1);
+  await receive({type: 'ready'});
+  expect(messages.at(-1)?.source).toBe('oklch(62% 0.35 260 / 80%)');
 });
