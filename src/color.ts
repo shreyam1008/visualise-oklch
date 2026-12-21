@@ -69,6 +69,7 @@ export const parseOklch = (input: string): ParsedOklch | null => {
 
 export const linearToSrgb = (channel: number): number => {
   const clamped = clamp(channel, 0, 1);
+  if (clamped === 1) return 1;
   if (clamped <= 0.0031308) {
     return 12.92 * clamped;
   }
@@ -220,6 +221,10 @@ export const rgbToHsl = ({ alpha, blue, green, red }: RgbColor): HslColor => {
 
 export const srgbToOklch = ({ alpha, blue, green, red }: RgbColor): ParsedOklch => {
   const linearRed = srgbChannelToLinear(red);
+  // A neutral has equal LMS channels. Avoid matrix noise at white and gray.
+  if (red === blue && red === green) {
+    return { alpha: clamp(alpha, 0, 1), lightness: clamp(Math.cbrt(linearRed), 0, 1), chroma: 0, hueDegrees: 0 };
+  }
   const linearGreen = srgbChannelToLinear(green);
   const linearBlue = srgbChannelToLinear(blue);
 
@@ -290,31 +295,47 @@ const outlineColorForTheme = (rgb: RgbColor, editorBackgroundLuminance: number):
   return `rgba(${outlineRgb}, ${formatNumber(outlineStrength, 2)})`;
 };
 
+// Keep a compact percentage unless it would change the alpha byte or
+// collapse a partial opacity to an endpoint. A unitless number round-trips
+// exactly, even where multiplying and dividing by 100 loses precision.
+export const formatAlphaCss = (alpha: number, digits = 2): string => {
+  if (alpha >= 1) return '';
+  const full = alpha * 100;
+  const percent = formatNumber(full, digits);
+  const rounded = Number(percent) / 100;
+  const safe = rounded < 1 && (rounded > 0 || alpha === 0)
+    && Math.round(rounded * 255) === Math.round(alpha * 255);
+  if (safe) return ` / ${percent}%`;
+  return full / 100 === alpha ? ` / ${full}%` : ` / ${alpha}`;
+};
+
 // Keep common output short. Add precision only when rounding would change
 // a displayed channel or move an in-gamut color outside the boundary.
 export const formatNormalizedOklch = (color: ParsedOklch): string => {
   const { alpha, chroma, hueDegrees, lightness } = color;
   const render = (digits: number) => {
-    const opacity = alpha < 1 ? ` / ${formatNumber(alpha * 100, digits)}%` : '';
+    const opacity = formatAlphaCss(alpha, digits);
     return `oklch(${formatNumber(lightness * 100, digits)}% ${formatNumber(chroma, Math.max(4, digits))} ${formatNumber(hueDegrees, digits)}${opacity})`;
   };
   const short = render(2);
   const rounded = parseOklch(short)!;
   if (rounded.lightness === lightness && rounded.chroma === chroma &&
       rounded.hueDegrees === hueDegrees && rounded.alpha === alpha) return short;
-  if (isOklchInSrgbGamut(rounded) === isOklchInSrgbGamut(color)
-      && rgbToHex(oklchToSrgb(rounded)) === rgbToHex(oklchToSrgb(color))) return short;
-  return render(10);
+  const inside = isOklchInSrgbGamut(color);
+  const hex = rgbToHex(oklchToSrgb(color));
+  const matches = (candidate: ParsedOklch) => isOklchInSrgbGamut(candidate) === inside
+    && rgbToHex(oklchToSrgb(candidate)) === hex;
+  if (matches(rounded)) return short;
+  const medium = render(6);
+  return matches(parseOklch(medium)!) ? medium : render(10);
 };
 
 export const formatRgbCss = ({ alpha, blue, green, red }: RgbColor): string => {
-  const base = `rgb(${Math.round(clamp(red, 0, 1) * 255)} ${Math.round(clamp(green, 0, 1) * 255)} ${Math.round(clamp(blue, 0, 1) * 255)})`;
-  return alpha < 1 ? base.replace(')', ` / ${formatNumber(alpha * 100, 2)}%)`) : base;
+  return `rgb(${Math.round(clamp(red, 0, 1) * 255)} ${Math.round(clamp(green, 0, 1) * 255)} ${Math.round(clamp(blue, 0, 1) * 255)}${formatAlphaCss(alpha)})`;
 };
 
 export const formatHslCss = ({ alpha, hueDegrees, lightness, saturation }: HslColor): string => {
-  const base = `hsl(${formatNumber(hueDegrees, 2)} ${formatNumber(saturation * 100, 2)}% ${formatNumber(lightness * 100, 2)}%)`;
-  return alpha < 1 ? base.replace(')', ` / ${formatNumber(alpha * 100, 2)}%)`) : base;
+  return `hsl(${formatNumber(hueDegrees, 2)} ${formatNumber(saturation * 100, 2)}% ${formatNumber(lightness * 100, 2)}%${formatAlphaCss(alpha)})`;
 };
 
 export const resolveSwatch = (input: string): ResolvedSwatch | null => {

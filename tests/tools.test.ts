@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { ExtensionContext } from 'vscode';
-import { isOklchInSrgbGamut, parseOklch } from '../src/color';
+import { isOklchInSrgbGamut, oklchToSrgb, parseOklch, srgbToOklch } from '../src/color';
 import { saveLibrary } from '../src/library';
 import { contrastRatio, inP3, scale, tokens } from '../src/tools';
 
@@ -15,6 +15,8 @@ test('classifies a wider gamut without clipping first', () => {
 test('contrast composites foreground alpha before calculating luminance', () => {
   const black = { red: 0, green: 0, blue: 0, alpha: 1 };
   expect(contrastRatio(black, '#ffffff')).toBe(21);
+  const white = { red: 1, green: 1, blue: 1, alpha: 1 };
+  expect(contrastRatio(oklchToSrgb(srgbToOklch(white)), '#000000')).toBe(21);
   expect(contrastRatio({ ...black, alpha: 0 }, '#ff4588')).toBe(1);
   expect(contrastRatio({ ...black, alpha: .5 }, '#ffffff')).toBeCloseTo(3.97665, 4);
 });

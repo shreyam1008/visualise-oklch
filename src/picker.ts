@@ -10,7 +10,7 @@ import {
   type ParsedOklch,
   type RgbColor,
 } from './color';
-import { scanOklchFunctions, visitOklchFunctions } from './scanner';
+import { visitOklchFunctions } from './scanner';
 
 export interface ColorPresentationEntry {
   label: string;
@@ -70,23 +70,16 @@ export const findOklchAtOffset = (
   const windowStart = Math.max(0, safeOffset - radius);
   const windowEnd = Math.min(text.length, safeOffset + radius);
 
-  for (const candidate of scanOklchFunctions(text.slice(windowStart, windowEnd), windowStart)) {
-    if (candidate.start > safeOffset || candidate.end < safeOffset) {
-      continue;
-    }
-
-    const parsed = parseOklch(candidate.raw);
-    if (parsed) {
-      return {
-        end: candidate.end,
-        parsed,
-        source: candidate.raw,
-        start: candidate.start,
-      };
-    }
-  }
-
-  return null;
+  // A hover needs one match. Stop before scanning the rest of a dense line.
+  let found: LocatedOklchLiteral | null = null;
+  visitOklchFunctions(text.slice(windowStart, windowEnd), windowStart, (source, start, end) => {
+    if (start > safeOffset) return false;
+    if (end < safeOffset) return;
+    const parsed = parseOklch(source);
+    if (parsed) found = { end, parsed, source, start };
+    return false;
+  });
+  return found;
 };
 
 export const buildColorPresentationEntries = (rgb: RgbColor, source?: string): ColorPresentationEntry[] => {
@@ -132,6 +125,10 @@ export const buildOklchEdit = (source: string, next: ParsedOklch): string => {
     const key = keys[index++]!;
     if (next[key] === original[key]) return token;
     const unit = token.match(/(?:%|deg|grad|rad|turn)$/i)?.[0] ?? '';
+    if (key === 'alpha') {
+      const percent = next.alpha * 100;
+      return unit === '%' && percent / 100 === next.alpha ? `${percent}%` : String(next.alpha);
+    }
     let value = next[key];
     if (key === 'hueDegrees') {
       if (/turn/i.test(unit)) value /= 360;
@@ -142,7 +139,10 @@ export const buildOklchEdit = (source: string, next: ParsedOklch): string => {
   });
   if (next.alpha !== original.alpha) {
     if (next.alpha === 1) body = body.replace(/\s*\/[^/]*$/, '');
-    else if (index === 3) body = body.trimEnd() + ` / ${Number((next.alpha * 100).toPrecision(12))}%`;
+    else if (index === 3) {
+      const percent = next.alpha * 100;
+      body = body.trimEnd() + ` / ${percent / 100 === next.alpha ? `${percent}%` : next.alpha}`;
+    }
   }
   return source.slice(0, open) + body + source.slice(close);
 };

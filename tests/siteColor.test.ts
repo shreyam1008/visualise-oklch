@@ -24,6 +24,30 @@ describe('linked CSS color converter', () => {
       expect(parseColorInput(value)!.alpha).toBeCloseTo(source.alpha, 3);
     }
   });
+  test('rounded alpha stays on the correct side of every half-byte boundary', () => {
+    const black = parseColorInput('#000')!;
+    for (let byte = 0; byte < 255; byte++) {
+      for (const delta of [-Number.EPSILON, 0, Number.EPSILON]) {
+        const alpha = (byte + 0.5) / 255 + delta;
+        const formats = colorFormats({ ...black, alpha });
+        for (const value of Object.values(formats)) {
+          expect(Math.round(parseColorInput(value)!.alpha * 255)).toBe(Math.round(alpha * 255));
+        }
+      }
+    }
+  });
+  test('ordinary percentages stay short and partial opacity stays distinct from either endpoint', () => {
+    const black = parseColorInput('rgb(0 0 0 / .5)')!;
+    expect(colorFormats(black).rgb).toBe('rgb(0 0 0 / 50%)');
+    expect(srgbFallbackLch(black)).toBe('lch(0% 0 0 / 50%)');
+    const precise = parseColorInput('rgb(0 0 0 / 49.999999999%)')!;
+    expect(srgbFallbackLch(precise)).toBe('lch(0% 0 0 / 49.999999999%)');
+    for (const alpha of [.00000000001, .99999999999]) {
+      for (const value of Object.values(colorFormats({ ...black, alpha }))) {
+        if (!value.startsWith('#')) expect(parseColorInput(value)!.alpha).toBe(alpha);
+      }
+    }
+  });
   test('OKLab conversion preserves out-of-sRGB chroma', () => {
     const source = parseColorInput('oklch(70% 0.4 150 / 30%)')!;
     const roundtrip = parseColorInput(colorFormats(source).oklab!)!;

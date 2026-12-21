@@ -1,4 +1,4 @@
-import { formatHslCss, formatNormalizedOklch, formatRgbCss, isOklchInSrgbGamut, oklchToSrgb, parseOklch, rgbToHex, rgbToHsl, srgbToOklch, type ParsedOklch, type RgbColor } from './color';
+import { formatAlphaCss, formatHslCss, formatNormalizedOklch, formatRgbCss, isOklchInSrgbGamut, oklchToSrgb, parseOklch, rgbToHex, rgbToHsl, srgbToOklch, type ParsedOklch, type RgbColor } from './color';
 
 const clamp = (n: number, min = 0, max = 1): number => Math.max(min, Math.min(max, n));
 const number = (token: string, scale = 1): number => token.endsWith('%') ? Number(token.slice(0, -1)) * scale / 100 : Number(token);
@@ -76,7 +76,7 @@ export const colorFormats = (color: ParsedOklch): Record<string, string> => {
   const rgb = { ...converted, red: Number(converted.red.toFixed(6)), green: Number(converted.green.toFixed(6)), blue: Number(converted.blue.toFixed(6)) };
   const hsl = rgbToHsl(rgb);
   const angle = color.hueDegrees * Math.PI / 180;
-  const alpha = color.alpha < 1 ? ` / ${fmt(color.alpha * 100)}%` : '';
+  const alpha = formatAlphaCss(color.alpha, 5);
   return {
     oklch: formatNormalizedOklch(color), hex: rgbToHex(rgb), rgb: formatRgbCss(rgb), hsl: formatHslCss(hsl),
     oklab: `oklab(${fmt(color.lightness, 10)} ${fmt(color.chroma * Math.cos(angle), 10)} ${fmt(color.chroma * Math.sin(angle), 10)}${alpha})`,
@@ -108,7 +108,7 @@ export const srgbFallbackLch = (color: ParsedOklch): string => {
   const labA = 500 * (fx - fy), labB = 200 * (fy - fz);
   const c = Math.hypot(labA, labB);
   const h = c < .0001 ? 0 : (Math.atan2(labB, labA) * 180 / Math.PI + 360) % 360;
-  const alpha = color.alpha < 1 ? ` / ${fmt(color.alpha * 100)}%` : '';
+  const alpha = formatAlphaCss(color.alpha, 5);
   return `lch(${fmt(clamp(116 * fy - 16, 0, 100))}% ${fmt(c < .0001 ? 0 : c)} ${fmt(h)}${alpha})`;
 };
 

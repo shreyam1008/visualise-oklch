@@ -22,6 +22,13 @@ describe('picker helpers', () => {
     expect(buildOklchEdit(source, { ...parsed, alpha: 1 })).toBe('oklch(72.12345% 0.25 none)');
   });
 
+  test('edits retain fractional alpha on either side of a byte boundary', () => {
+    for (const source of ['oklch(50% 0 0)', 'oklch(50% 0 0 / .25)', 'oklch(50% 0 0 / 25%)']) {
+      const alpha = .5 - Number.EPSILON;
+      expect(parseOklch(buildOklchEdit(source, { ...parseOklch(source)!, alpha }))?.alpha).toBe(alpha);
+    }
+  });
+
   test('locates only the literal under the cursor, including multiline values', () => {
     const source = 'red: oklch(0.7\n 0.2 30); blue: oklch(0.6 0.2 260);';
     expect(findOklchAtOffset(source, 16)?.source).toBe('oklch(0.7\n 0.2 30)');
