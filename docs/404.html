@@ -1,5 +1,38 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — Visualise OKLCH</title></head>
-<body><main><h1>Page not found</h1><p>This address does not exist.</p><a href="/">Return to Visualise OKLCH</a></main></body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Return to the Visualise OKLCH color converter, picker demo or extension installation guide." />
+    <title>Page not found — Visualise OKLCH</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css?v=3" />
+    <style>
+      .topbar { min-height: 62px; padding-block: 10px; }
+      main { margin: 0 auto; max-width: 600px; padding: clamp(48px, 16vh, 170px) 20px; }
+      .error-code { color: var(--accent); font: 600 16px var(--mono); }
+      nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      nav a { min-height: 44px; }
+      nav .get-extension { margin-left: 0; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img src="/logo-mark.svg" alt="" width="36" height="36" />
+        <strong>Visualise OKLCH</strong>
+      </a>
+    </header>
+    <main>
+      <p class="error-code">404</p>
+      <h1>Page not found</h1>
+      <p>This link may be out of date. You can still convert a color or try the extension’s picker in your browser.</p>
+      <nav aria-label="Color tools">
+        <a class="get-extension" href="/#playground">Back to converter</a>
+        <a class="button" href="/picker-demo.html">Try the picker</a>
+        <a class="button" href="/#install">Install extension</a>
+      </nav>
+    </main>
+  </body>
 </html>

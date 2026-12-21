@@ -1,141 +1,109 @@
 # Visualise OKLCH
 
-See your OKLCH colors before the code. Preview colors inline, hover a swatch for VS Code's native picker, or open the custom OKLCH editor for independent lightness, chroma, hue, and alpha controls.
+Preview `oklch(...)` colors inline in VS Code. Edit a single color or change one channel across a palette while keeping the other channels, units and spacing.
 
-The extension runs locally with **zero runtime dependencies**. Screenshots load from the repository so the VSIX stays small.
+**Version 3.0.0 is a release candidate.** The [last published VSIX](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1) is 2.1.1. For the new editing and conversion commands, build the candidate using the [development instructions](#development).
 
-## See colors inline
-
-![Inline OKLCH swatches with native hover picker and Open OKLCH picker action](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/inline-colors.png)
-
-Try [examples/palette.json](examples/palette.json): 24 colors covering the hue wheel, neutrals, transparency, and wide gamut. Open it in VS Code with Visualise OKLCH enabled. Each preview appears immediately before its color value. Hover or click a swatch for the native color picker. In the color hover, click **Open OKLCH picker** to use our independent L/C/H controls.
-
-## Open the custom OKLCH picker
-
-![The custom OKLCH picker beside the JSON palette in VS Code](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/oklch-picker.png)
-
-Hover over an `oklch(...)` value and click **Open OKLCH picker**. Or place your cursor inside a color, then right-click and choose **Visualise OKLCH: Edit Color in OKLCH**, or run it from the command palette. Adjust the color and choose **Apply color**. The custom picker opens beside your code; hovering a swatch opens VS Code's native picker.
-
-Public product metadata and release state are recorded in [`product.json`](product.json) and [`docs/distribution-log.md`](docs/distribution-log.md).
-
-Low-overhead inline OKLCH swatches for VS Code and Open VSX-compatible editors such as VSCodium, Cursor, and Windsurf.
-
-Built and maintained by [Shreyam Adhikari](https://shreyam1008.com.np) ([`shreyam1008`](https://github.com/shreyam1008)).
-
-Canonical site (live; verified 6 September 2026 UTC): [visualise-oklch.shreyam1008.com.np](https://visualise-oklch.shreyam1008.com.np/)
-
-Open VSX: [shreyam1008.visualise-oklch](https://open-vsx.org/extension/shreyam1008/visualise-oklch)
-
-VS Code Marketplace: [Install Visualise OKLCH](https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch)
-
-All install links and publication status: [distribution tracker](https://shreyam1008.com.np/projects/#distribution-visualise-oklch).
-
-## Why this exists
-
-Visualise OKLCH focuses on one job: render OKLCH inline previews with almost no editor overhead while staying small, modern, and easy to maintain. The current codebase is built around pooled decorations, bounded scanning, fast Bun-based verification, and a simple release pipeline.
-
-## Highlights
-
-- Shared decoration types per unique swatch instead of per-match allocation.
-- Auto strategy for large files: full scans for smaller documents, padded visible-range scans for bigger ones.
-- Zero runtime color dependency in the extension bundle.
-- Native editor color picker support with OKLCH-first write-back plus hex, rgb, and hsl presentation options.
-- On-demand OKLCH editor with lightness/chroma plane, independent L/C/H/alpha controls, and a marked sRGB gamut boundary.
-- Typechecked with `typescript@rc` and the native preview `tsgo` path side-by-side.
-- Tested with fixture-driven unit coverage for parsing, scanning, and integration cases.
-- Ready for both VS Code Marketplace and [Open VSX](https://open-vsx.org/).
-
-## Compatibility
-
-- VS Code
-- VSCodium
-- Cursor
-- Windsurf
-- Open VSX consumers that support standard VS Code extensions
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch) · [Open VSX](https://open-vsx.org/extension/shreyam1008/visualise-oklch) · [Browser converter and guide](https://visualise-oklch.shreyam1008.com.np/) · [Distribution tracker](https://shreyam1008.com.np/projects/#distribution-visualise-oklch)
 
 ## Editing colors
 
-For direct OKLCH editing, place the cursor inside a color and run **Visualise OKLCH: Edit Color in OKLCH** from the command palette or editor right-click menu.
+Try this in a CSS file or open the [24-color palette](examples/palette.json).
 
-- Adjust L, C, H, and alpha independently with sliders, number fields, or the lightness/chroma plane.
-- Stripes mark colors outside sRGB. **Fit to sRGB** reduces chroma at the current lightness and hue; it is optional. Chroma is not limited to 0.4: type larger values in the number field when needed.
-- **Apply color** writes one undoable edit. Previewing or closing the panel does not modify your file. Save the file normally afterward.
-- The picker opens only on demand. Rendering stays in the webview, is coalesced to animation frames, and does not send document edits while dragging.
-- If the document changes while the picker is open, reopen the picker before applying, so it cannot overwrite another edit.
-
-Hover or click the editor color decorator on an OKLCH literal to open the native color picker.
-
-- The first write-back option stays in normalized `oklch(...)`.
-- Traditional `hex`, `rgb(...)`, and `hsl(...)` presentations are also offered.
-- Choosing a presentation writes the selected color directly back into your document.
-- When native editor color decorators are enabled, Visualise OKLCH defers to that built-in path so you only see one swatch.
-
-The built-in popup uses sRGB/HSV controls; its hue and saturation are not OKLCH H and C. VS Code's public color-provider API supplies RGBA values and text presentations, not custom popup axes. Unchanged colors and alpha-only edits preserve the original OKLCH channels; other native-picker edits convert from sRGB. Use the OKLCH editor to retain independent channels and out-of-sRGB chroma.
-
-Literal parsing follows the CSS ranges: L uses 0–1 or 0–100%; C uses numbers or percentages where 100% means 0.4; H uses degrees or angle units. Comma-separated OKLCH is invalid. Literal `none` components are preserved when another channel changes. Context-dependent expressions such as `var()`, `calc()`, and relative colors are not evaluated. Previews use conservative constant-lightness, constant-hue chroma reduction into sRGB; they are not a browser- or monitor-specific wide-gamut simulation.
-
-References: [CSS Color 4 OKLCH definition](https://www.w3.org/TR/css-color-4/#specifying-oklab-oklch), [VS Code color API](https://code.visualstudio.com/api/references/vscode-api#DocumentColorProvider).
-
-## Development
-
-```bash
-bun install
-bun run verify
+```css
+:root {
+  --brand: oklch(62% 0.20 260);
+  --tint: oklch(90% 0.04 260 / 80%);
+}
 ```
 
-Useful commands:
+1. Hover an OKLCH literal and choose **Open OKLCH picker**. You can also place the cursor inside the literal and run **Visualise OKLCH: Edit Color in OKLCH** from the context menu or Command Palette.
+2. Compare **Original** and **Edited** while adjusting lightness, chroma, hue or alpha with the sliders, numeric fields or color plane. Previewing and closing leave the file unchanged.
+3. Choose **Apply color**. Each Apply creates a single undo step in the text editor. If the document changed in the meantime, reopen the picker. Save the file as usual.
 
-- `bun run build`
-- `bun run build:prod`
-- `bun run test`
-- `bun run coverage`
-- `bun run typecheck`
-- `bun run typecheck:compat`
-- `bun run package`
-- `bun run package:openvsx`
+**Change both hues.** Put one cursor in each example color and run **Edit Color in OKLCH**. The first cursor supplies the preview. Set hue to 210 and apply. Both colors now use 210°, keeping their different lightness, chroma and opacity. Only channels that differ from the first color's starting values are set across the selection. Duplicate cursors in one color count once. A hover action always targets just the hovered color.
 
-`bun run package` generates the VSIX artifact used by both VS Code Marketplace validation and Open VSX publishing.
+**Convert existing CSS.** Select a complete literal or place the cursor inside it and run **Visualise OKLCH: Convert to OKLCH**. This writes directly to the document in one undoable edit. Mix HEX (including alpha), RGB, HSL, HWB and Oklab across cursors. An existing OKLCH literal stays as written. If any cursor has no supported color, the batch is skipped.
 
-## Testing
+## Picker tools
 
-The repo has a real `tests/` folder and is meant to be teachable to maintainers.
+- **Map** switches the striped boundary between sRGB and Display P3. The plane uses sRGB shading. Preview swatches depend on the available display gamut. **Fit to sRGB** reduces chroma at the current lightness and hue. Type chroma above 0.4 in the number field when needed.
+- **Contrast** compares the sRGB fallback against an opaque background you choose. The calculation includes foreground alpha. The AA labels use 4.5 to 1 for normal text and 3 to 1 for large text. Check the actual background and typography in your design.
+- **Color scale and CSS tokens** creates 11 shades from 50 to 950 in equal OKLCH lightness steps. Shades keep hue and alpha and reduce chroma as needed for sRGB. Choose **CSS variables** for a `:root` block or **Tailwind v4** for `@theme`, then **Copy scale**. Paste the `--color-brand-*` tokens into your stylesheet.
+- **Favorites and history** keeps up to 12 saved colors in VS Code workspace storage. Recent colors are off by default. Enable history to remember up to 12 applied colors in this workspace. Switching it off clears recent colors. **Clear favorites** removes the separately saved list.
 
-- `bun run test` runs parser, scanner, strategy, integration, package, and docs checks.
-- `bun run coverage` prints source coverage for the extension logic.
-- `bun run verify` is the full gate: lint, `tsgo`, `tsc`, tests, and production bundle.
+## Browser converter
 
-If you want to inspect or extend test cases, start in [`tests/color.test.ts`](https://github.com/shreyam1008/visualise-oklch/blob/main/tests/color.test.ts), [`tests/integration.test.ts`](https://github.com/shreyam1008/visualise-oklch/blob/main/tests/integration.test.ts), and [`tests/docs.test.ts`](https://github.com/shreyam1008/visualise-oklch/blob/main/tests/docs.test.ts).
+Paste a numeric CSS color in any of the six fields and use the adjacent button to copy the result. Press Escape to restore an incomplete edit. **Share color** puts the current OKLCH coordinates and opacity in the link. The map, contrast and token tools use the same color calculations as the editor. The standalone picker demo can send an edited color to the converter. Its favorites and recent colors last until reload.
+
+## Inline previews
+
+When native color decorators are enabled, the extension uses VS Code's color provider so you only see one swatch from this extension. Hover or click it for the native color picker. The first presentation is OKLCH, with HEX, RGB and HSL alternatives. Opening the picker or editing alpha alone preserves the source OKLCH channels. Changing RGB uses the native picker's sRGB value. Use the custom editor for independent OKLCH controls.
+
+The screenshots below show inline previews in 2.1.1 and the original picker in 2.1.0. They load from the repository and stay outside the VSIX.
+
+![Inline swatches and Open OKLCH picker action](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/inline-colors.png)
+
+![The custom OKLCH picker beside a JSON palette](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/oklch-picker.png)
+
+## Compatibility and limits
+
+The extension uses the VS Code 1.96+ desktop API with **zero runtime dependencies**. It can also run in compatible Open VSX editors such as VSCodium, Cursor and Windsurf. Inline previews support stylesheets, JavaScript and TypeScript including JSX and TSX, HTML, JSON and JSONC, Markdown and MDX, Vue, Svelte, Astro and PHP.
+
+For literal OKLCH, lightness uses 0–1 or 0–100%. Chroma accepts numbers and percentages, with 100% equal to 0.4. Hue accepts degrees, radians, gradians and turns. Edits preserve untouched `none` components. The extension reads source text without evaluating variables, `calc()` or relative colors. Inline swatches use an sRGB approximation that reduces chroma as needed.
+
+See [CSS Color 4](https://www.w3.org/TR/css-color-4/#specifying-oklab-oklch) and the [VS Code color API](https://code.visualstudio.com/api/references/vscode-api#DocumentColorProvider).
 
 ## Settings
 
-- `visualiseOklch.enabled`
-- `visualiseOklch.fullScanMaxChars`
-- `visualiseOklch.linePadding`
-- `visualiseOklch.maxVisibleMatches`
-- `visualiseOklch.updateDelayMs`
+`visualiseOklch.enabled` controls previews, hover actions, editing and conversion. With native decorators enabled, the provider returns document-wide results. It reuses unaffected lines when safe and rescans after structural edits or ambiguous multiline input.
 
-## Versioning and releases
+When `editor.colorDecorators` is off, the fallback uses these settings.
 
-This repo uses Changesets for version PRs and release bookkeeping.
+| Setting | Default | Effect |
+| --- | ---: | --- |
+| `visualiseOklch.fullScanMaxChars` | 250000 | Above this size, scan visible ranges plus padding when available. |
+| `visualiseOklch.linePadding` | 40 | Extra lines before and after each visible range. |
+| `visualiseOklch.maxVisibleMatches` | 500 | Maximum valid swatches per editor update. |
+| `visualiseOklch.updateDelayMs` | 120 | Delay after typing, in milliseconds. |
 
-1. Add a changeset with `bun run changeset`.
-2. Merge the version PR created by the `Version Packages` workflow.
-3. Push a matching version tag and publish a GitHub release from that tag.
-4. The `Publish Extension` workflow runs on a published GitHub release. A tag push alone does not publish. A manual run only builds an artifact.
-5. The workflow packages the VSIX, attaches it to the release, and publishes to stores only when their respective `VSCE_PAT` and `OVSX_PAT` secrets are configured. A GitHub push alone never updates a store listing.
+Run **Visualise OKLCH: Refresh Previews** to request a fallback update.
 
-For Open VSX publishing, the registry is [open-vsx.org](https://open-vsx.org/). You need an Open VSX namespace matching your chosen publisher plus an `OVSX_PAT` secret in GitHub Actions.
+## Development
 
-For VS Code Marketplace publishing, add a `VSCE_PAT` secret. Without that token, the repo can still package the VSIX and publish to Open VSX.
+Use the versions in [`.bun-version`](.bun-version) and [`.nvmrc`](.nvmrc). Build and verify locally before packaging.
 
-For the exact listing/icon/site refresh workflow, see [PUBLISHING.md](https://github.com/shreyam1008/visualise-oklch/blob/main/PUBLISHING.md).
+```sh
+bun install --frozen-lockfile
+bun run verify:local
+bun run build:site
+bun run package
+bun run check:size visualise-oklch-3.0.0.vsix
+```
 
-Domain migration and public distribution status are tracked in [docs/domain-release.md](docs/domain-release.md) and [docs/distribution-log.md](docs/distribution-log.md).
+Choose **Extensions: Install from VSIX…** in a test profile and select the generated package. The package works in both VS Code and Open VSX-compatible editors.
+
+| Command | Coverage |
+| --- | --- |
+| `bun run verify:local` | Local version checks, lint, both TypeScript checks, tests and production bundles. |
+| `bun run test` / `bun run coverage` | Unit and fixture tests, with optional coverage. |
+| `bun run test:editor 1.96.0 stable` | Downloads and runs real VS Code hosts with isolated profiles. Linux CI uses a virtual display. |
+| `bun run benchmark` | Node scanner and color detection timings with five warmups and 31 measurements per case. Compare runs on the same machine. |
+| `bun run build:site` | Rebuilds the shared browser code and standalone picker demo, then prepares `site-dist/`. Commit regenerated files in `docs/` with their sources. |
+| `bun run check:size` | Checks the 35 KiB combined production JavaScript budget. Pass the VSIX path to check its 100 KiB budget too. |
+
+See the [performance measurements](docs/performance.md) for the baseline, test fixtures and results.\n\n## Versioning and releases
+
+1. Use Changesets for future version changes. Keep the package version, current [distribution log](docs/distribution-log.md) package row and website `softwareVersion` aligned. While preparing a candidate, label it `vX.Y.Z release candidate` in the site and keep the download URL pointed at the last public release.
+2. Before tagging, finalize the changelog and remove the candidate notice from the listing README. Verify the package and editor checks. A published GitHub release with a matching tag triggers [Publish Extension](.github/workflows/publish.yml). A tag alone does not publish. A manual workflow run builds an artifact only.
+3. Confirm the GitHub release includes the versioned VSIX. Update the Git tag URL and version in [product.json](product.json), the Package and GitHub Release rows in the log and the website download URL together. Mark the package as `Released`. Change the visible site label to `vX.Y.Z release`.
+4. Store publishing depends on the corresponding registry credentials. Check each public listing and the deployed website before updating its version, verification date and log entry. See [PUBLISHING.md](PUBLISHING.md) for the workflow and rollback.
+5. Run `bun run verify` after publication. It requires a stable GitHub release with its VSIX, matching Open VSX and Marketplace listings, the live site and the local records. A candidate with older public downloads will fail this check by design.
 
 ## Credit
 
-Visualise OKLCH builds on the original idea introduced in [SwiftlyDaniel/oklch-color-visualiser](https://github.com/SwiftlyDaniel/oklch-color-visualiser). That original project is credited here and in the site footer, while this repository continues the implementation, release flow, docs, and maintenance under `shreyam1008`.
+Built and maintained by [Shreyam Adhikari](https://shreyam1008.com.np) ([shreyam1008](https://github.com/shreyam1008)). Original idea by [SwiftlyDaniel/oklch-color-visualiser](https://github.com/SwiftlyDaniel/oklch-color-visualiser).
 
 ## License
 
-Apache 2.0. See [LICENSE](./LICENSE).
+[Apache 2.0](LICENSE).

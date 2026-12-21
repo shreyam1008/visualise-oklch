@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.0.0 · Release candidate
+
+### Editing
+
+- Convert numeric HEX, RGB, HSL, HWB and Oklab literals to OKLCH in one undoable edit. Use one selection or cursor per color.
+- Edit several OKLCH literals together. The picker previews the first color and applies only the changed channels to the others. Hover actions still target one color.
+- Compare original and edited swatches. Inspect sRGB and Display P3 boundaries, check text contrast against a chosen background and copy an 11-step scale as CSS variables or Tailwind v4 theme tokens.
+- Save up to 12 workspace favorites. Recent colors are opt-in and clear when disabled.
+
+### Accuracy and responsiveness
+
+- Preserve untouched channels, layout and units when editing literals. Add precision when rounding would change an sRGB byte or cross the gamut boundary. Correct near-blue chroma searches.
+- Preserve scanner offsets after Unicode text and recover from unfinished functions without repeatedly scanning the remaining document.
+- Reuse unchanged editor ranges after local edits. Rebuild disposed fallback swatches on demand and count only valid colors against the fallback limit.
+- Reuse the picker plane buffer and share its rendering code with the website. Keep documentation screenshots outside the VSIX.
+
+### Browser tools
+
+- Open directly in the six-format converter. Share a color by link, check contrast, switch the map between sRGB and Display P3, and export CSS or Tailwind v4 scales.
+- Keep the map usable without workers. Block stale copies during invalid edits. Try the same picker in the standalone demo and bring the result back into the converter.
+
+### Development
+
+- Add VS Code host tests, reproducible scanner benchmarks, package size checks and regression tests for conversion, editing and distribution metadata.
+
 ## 2.1.1
 
 - Discover the custom OKLCH editor directly from a color hover using Open OKLCH picker. The action targets the hovered color and rejects stale links.

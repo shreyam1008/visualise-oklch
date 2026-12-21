@@ -91,3 +91,32 @@ test('built picker demo contains one page and a working bridge script', () => {
   expect(demo).toContain('window.acquireVsCodeApi');
   expect(demo).not.toContain('{{nonce}}');
 });
+
+test('site loads the converter once and keeps its controls, labels and anchors connected', () => {
+  const source = readFileSync(resolve(docsRoot, 'app.js'), 'utf8');
+  const hooks = new Set([...source.matchAll(/\[(data-[\w-]+)(?=[=\]])/g)].map(match => match[1]!));
+  // HTMLRewriter can skip SVG <desc> nodes. Include their accessible IDs.
+  const allIds = [...indexHtml.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  const ids = new Set(allIds);
+  expect(ids.size).toBe(allIds.length);
+  const references = new Set<string>();
+  let appScripts = 0;
+  new HTMLRewriter().on('*', {
+    element(element) {
+      for (const [name, value] of element.attributes) {
+        hooks.delete(name);
+        if (name === 'href' && value.startsWith('#')) references.add(value.slice(1));
+        if (['aria-labelledby', 'aria-describedby', 'aria-controls', 'for'].includes(name)) {
+          for (const id of value.split(/\s+/)) references.add(id);
+        }
+      }
+      if (element.tagName === 'script' && element.getAttribute('src')?.split('?')[0] === './app.js') {
+        expect(element.getAttribute('type')).toBe('module');
+        appScripts++;
+      }
+    },
+  }).transform(indexHtml);
+  expect(appScripts).toBe(1);
+  expect([...hooks]).toEqual([]);
+  expect([...references].filter(id => !ids.has(id))).toEqual([]);
+});

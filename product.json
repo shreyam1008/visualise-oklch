@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "slug": "visualise-oklch",
   "name": "Visualise OKLCH",
-  "summary": "A VS Code extension for inline OKLCH previews and independent lightness, chroma, hue, and alpha editing with sRGB gamut guidance.",
+  "summary": "A VS Code extension for previewing OKLCH inline, editing lightness, chroma, hue and alpha, and checking sRGB gamut.",
   "visibility": "public",
   "portfolioApproved": true,
   "lifecycle": "released",

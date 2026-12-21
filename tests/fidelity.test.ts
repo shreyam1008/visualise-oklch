@@ -15,14 +15,16 @@ test('pure blue survives copying between the website and the editor', () => {
   expect(maxSrgbChroma(gap.lightness, gap.hueDegrees, gap.chroma)).toBeLessThan(0.27);
 });
 
-test('copying normalized OKLCH retains sampled sRGB bytes', () => {
+test('every converter format retains the 140,608 sampled sRGB colors', () => {
   for (let r = 0; r <= 255; r += 5) {
     for (let g = 0; g <= 255; g += 5) {
       for (let b = 0; b <= 255; b += 5) {
         const hex = '#' + ((1 << 24) + r * 65536 + g * 256 + b).toString(16).slice(1);
-        const css = formatNormalizedOklch(parseColorInput(hex)!);
-        const result = rgbToHex(oklchToSrgb(parseOklch(css)!));
-        if (result !== hex) throw new Error(`${hex} → ${css} → ${result}`);
+        const formats = colorFormats(parseColorInput(hex)!);
+        for (const css of Object.values(formats)) {
+          const result = rgbToHex(oklchToSrgb(parseColorInput(css)!));
+          if (result !== hex) throw new Error(`${hex} → ${css} → ${result}`);
+        }
       }
     }
   }

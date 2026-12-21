@@ -15,24 +15,24 @@ details{border-top:1px solid var(--vscode-panel-border,#555);padding:10px 0}summ
 .swatches{display:flex;gap:3px;margin:8px 0;flex-wrap:wrap}.swatches button{height:32px;flex:1;min-width:24px;padding:0;border:1px solid var(--vscode-panel-border,#555)}
 textarea,select{font:inherit;padding:5px;color:var(--vscode-input-foreground,#eee);background:var(--vscode-input-background,#303030);border:1px solid var(--vscode-input-border,#555);border-radius:4px}
 textarea{display:block;box-sizing:border-box;width:100%;font:12px/1.5 var(--vscode-editor-font-family,monospace);white-space:pre;resize:vertical}input[type=color]{width:44px;height:30px;border:0;padding:0;vertical-align:middle;cursor:pointer}
-#sample{font-size:18px;padding:4px 12px;border-radius:4px}#output{user-select:all}.preview div+div{border-left:2px solid var(--vscode-editor-background,#181818)}
+#sample{font-size:18px;padding:4px 12px;border-radius:4px}#output{user-select:all;overflow-wrap:anywhere}.preview div+div{border-left:2px solid var(--vscode-editor-background,#181818)}
 </style></head><body><main>
 <div class="row"><h1>OKLCH Color</h1><label>Map <select id="space"><option>sRGB</option><option>Display P3</option></select></label></div>
 <p id="selection" class="muted">Adjust lightness, chroma, and hue independently.</p>
 <div class="row muted"><span>Original</span><span>Edited</span></div>
 <div class="preview"><div id="original"></div><div id="preview"></div></div><code id="output">Loading color…</code>
-<div class="plane" id="plane" aria-label="Lightness and chroma plane. Use the sliders below for keyboard editing."><canvas id="canvas" width="180" height="120"></canvas><span class="marker" id="marker"></span></div>
+<div class="plane" id="plane" role="group" aria-label="Lightness and chroma plane. Use the sliders below for keyboard editing."><canvas id="canvas" width="180" height="120"></canvas><span class="marker" id="marker"></span></div>
 <div class="axes muted"><span>↑ Lightness</span><span>Chroma → · stripes outside selected gamut</span></div>
 
 <div class="channel"><div class="label"><label for="lightness">Lightness</label><span class="number"><input id="lightness-number" type="number" aria-label="Lightness value" min="0" max="100" step="0.01"><span>%</span></span></div><div class="track" id="lightness-track"><input type="range" id="lightness" min="0" max="100" step="0.01" aria-label="Lightness"></div></div>
 <div class="channel"><div class="label"><label for="chroma">Chroma</label><span class="number"><input id="chroma-number" type="number" aria-label="Chroma value" min="0"  step="0.0001"><span></span></span></div><div class="track" id="chroma-track"><input type="range" id="chroma" min="0" max="0.4" step="0.0001" aria-label="Chroma"><span class="outside" id="outside"></span><span class="boundary" id="boundary"></span></div></div>
 <div class="channel"><div class="label"><label for="hueDegrees">Hue</label><span class="number"><input id="hueDegrees-number" type="number" aria-label="Hue value" min="0" max="360" step="0.01"><span>°</span></span></div><div class="track" id="hueDegrees-track"><input type="range" id="hueDegrees" min="0" max="360" step="0.01" aria-label="Hue"></div></div>
 <div class="channel"><div class="label"><label for="alpha">Alpha</label><span class="number"><input id="alpha-number" type="number" aria-label="Alpha value" min="0" max="100" step="0.01"><span>%</span></span></div><div class="track" id="alpha-track"><input type="range" id="alpha" min="0" max="100" step="0.01" aria-label="Alpha"></div></div>
-<div class="gamut" id="gamut"></div><p class="muted note">The map shows the selected boundary with sRGB shading. The swatches use the display’s available gamut.</p>
+<div class="gamut" id="gamut" role="status"></div><p class="muted note">The map shows the selected boundary with sRGB shading. The swatches use the display’s available gamut.</p>
 <div class="actions"><button id="apply" disabled>Apply color</button><button class="secondary" id="fit">Fit to sRGB</button><button class="secondary" id="reset">Reset</button></div>
 <p class="muted status" id="status" role="status" aria-live="polite">Changes preview here. Apply writes one undoable edit.</p>
 <details id="contrast-panel"><summary>Contrast · <span id="score"></span></summary>
-<div class="row"><label>Background <input id="background" type="color" value="#ffffff"></label><strong id="sample">Aa</strong></div>
+<div class="row"><label>Background <input id="background" type="color" value="#ffffff"></label><strong id="sample" aria-hidden="true">Aa</strong></div>
 <p class="muted">WCAG 2.2 AA for the sRGB fallback over this background, including opacity. Normal text needs 4.5 to 1 and large text needs 3 to 1.</p></details>
 <details id="palette"><summary>Color scale and CSS tokens</summary>
 <p class="muted">11 equal lightness steps with this hue and opacity, fitted to sRGB. Select a shade to preview it.</p>

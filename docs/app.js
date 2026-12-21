@@ -16,26 +16,28 @@ document.addEventListener('keydown', event => {
     moreNavigation.querySelector('summary').focus();
   }
 });
-const presets = {
-  cherry: { alpha: 100, chroma: 0.258, hue: 29.23, lightness: 62.8, name: 'Signal Red' },
-  lagoon: { alpha: 100, chroma: 0.165, hue: 218, lightness: 74, name: 'Lagoon Blue' },
-  citrus: { alpha: 100, chroma: 0.22, hue: 122, lightness: 84, name: 'Citrus Pop' },
-  orchid: { alpha: 100, chroma: 0.2, hue: 328, lightness: 68, name: 'Orchid Glow' },
-  slate: { alpha: 88, chroma: 0.03, hue: 255, lightness: 52, name: 'Slate Glass' },
-};
+const navLinks = document.querySelectorAll('.nav a[href^="#"]');
+const sectionObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    for (const link of navLinks) {
+      if (link.getAttribute('href') === '#' + entry.target.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+}, { rootMargin: '-20% 0px -70% 0px' });
+for (const section of document.querySelectorAll('main > section')) sectionObserver.observe(section);
 
-const cloudTokens = [
-  'oklch(98% 0.003 247 / 96%)',
-  'oklch(76% 0.204 154)',
-  'oklch(62.8% 0.258 29.23)',
-  'oklch(72% 0.17 255)',
-  'oklch(84% 0.14 122)',
-  'oklch(68% 0.19 330)',
-  'oklch(91% 0.04 98)',
-  'oklch(58% 0.12 248)',
-  'oklch(74% 0.21 65)',
-  'oklch(69% 0.18 190 / 72%)',
-];
+const channels = ({ lightness, chroma, hueDegrees, alpha }) => ({
+  lightness: lightness * 100, chroma, hue: hueDegrees, alpha,
+});
+const presets = {
+  cherry: { ...channels(colorTools.parseColorInput('#ff0000')), name: 'Signal Red' },
+  lagoon: { alpha: 1, chroma: 0.165, hue: 218, lightness: 74, name: 'Lagoon Blue' },
+  citrus: { alpha: 1, chroma: 0.22, hue: 122, lightness: 84, name: 'Citrus Pop' },
+  orchid: { alpha: 1, chroma: 0.2, hue: 328, lightness: 68, name: 'Orchid Glow' },
+  slate: { alpha: 0.88, chroma: 0.03, hue: 255, lightness: 52, name: 'Slate Glass' },
+};
 
 const format = (value, digits = 2) => Number(value.toFixed(digits)).toString();
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -51,7 +53,6 @@ const selectors = {
   hexRow: document.querySelector('[data-output-hex-row]'),
   hexHero: document.querySelector('[data-live-hex]'),
   lightness: document.querySelector('[data-lightness-value]'),
-  liveCode: document.querySelector('[data-live-code]'),
   name: document.querySelector('[data-output-name]'),
   oklch: document.querySelector('[data-output-oklch]'),
   oklchFull: document.querySelector('[data-output-oklch-full]'),
@@ -59,7 +60,6 @@ const selectors = {
   previewSurface: document.querySelector('[data-preview-surface]'),
   rgb: document.querySelector('[data-output-rgb]'),
   rgbRow: document.querySelector('[data-output-rgb-row]'),
-  rgbHero: document.querySelector('[data-live-rgb]'),
   tip: document.querySelector('[data-live-tip]'),
   year: document.querySelector('[data-current-year]'),
 };
@@ -80,15 +80,7 @@ let ambientTimer = 0;
 function paintAmbient() {
   ambientTimer = 0;
   if (!ambientToggle.checked || document.hidden) return;
-  // Soft related hues tint decoration only; UI and instructional colors stay stable.
-  const chroma = Math.min(state.chroma, 0.17) * state.alpha / 100;
-  const lightness = 60 + state.lightness * 0.16;
-  for (const [name, offset] of [['primary', 0], ['secondary', 32], ['tertiary', -32]]) {
-    document.body.style.setProperty(`--ambient-${name}`, `oklch(${lightness}% ${chroma} ${(state.hue + offset + 360) % 360})`);
-  }
-  const rgb = colorTools.oklchToSrgb({ lightness: state.lightness / 100, chroma: state.chroma, hueDegrees: state.hue, alpha: 1 });
-  livingGlow.style.backgroundColor = `rgb(${Math.round(rgb.red * 255)} ${Math.round(rgb.green * 255)} ${Math.round(rgb.blue * 255)})`;
-  livingGlow.style.opacity = String(.045 + state.lightness / 100 * .075);
+  livingGlow.style.backgroundColor = currentFormats.rgb;
 }
 function scheduleAmbient() {
   if (!ambientTimer && ambientToggle.checked && !document.hidden) ambientTimer = window.setTimeout(paintAmbient, 120);
@@ -96,100 +88,12 @@ function scheduleAmbient() {
 ambientToggle.addEventListener('change', () => {
   livingGlow.hidden = !ambientToggle.checked;
   if (ambientToggle.checked) paintAmbient();
-  else {
-    for (const name of ['primary', 'secondary', 'tertiary']) document.body.style.removeProperty(`--ambient-${name}`);
-  }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleAmbient(); });
 
 const oklchToSrgb = (color) => colorTools.oklchToSrgb({ ...color, hueDegrees: color.hue });
 
-const toByte = (value) => Math.round(clamp(value, 0, 1) * 255);
-const toHexByte = (value) => toByte(value).toString(16).padStart(2, '0');
-
-const rgbToHex = ({ alpha, blue, green, red }) => {
-  const hex = `#${toHexByte(red)}${toHexByte(green)}${toHexByte(blue)}`;
-  return alpha < 1 ? `${hex}${toHexByte(alpha)}` : hex;
-};
-
-const rgbToHsl = ({ red, green, blue, alpha }) => {
-  const max = Math.max(red, green, blue);
-  const min = Math.min(red, green, blue);
-  const delta = max - min;
-  let hue = 0;
-
-  if (delta !== 0) {
-    if (max === red) {
-      hue = ((green - blue) / delta) % 6;
-    } else if (max === green) {
-      hue = ((blue - red) / delta) + 2;
-    } else {
-      hue = ((red - green) / delta) + 4;
-    }
-  }
-
-  hue *= 60;
-  if (hue < 0) {
-    hue += 360;
-  }
-
-  const lightness = (max + min) / 2;
-  const saturation = delta === 0 ? 0 : delta / (1 - Math.abs((2 * lightness) - 1));
-
-  return { alpha, hue, lightness, saturation };
-};
-
-const hslToRgb = ({ hue, lightness, saturation, alpha }) => {
-  const chroma = (1 - Math.abs((2 * lightness) - 1)) * saturation;
-  const huePrime = hue / 60;
-  const x = chroma * (1 - Math.abs((huePrime % 2) - 1));
-  let red = 0;
-  let green = 0;
-  let blue = 0;
-
-  if (huePrime >= 0 && huePrime < 1) {
-    red = chroma;
-    green = x;
-  } else if (huePrime < 2) {
-    red = x;
-    green = chroma;
-  } else if (huePrime < 3) {
-    green = chroma;
-    blue = x;
-  } else if (huePrime < 4) {
-    green = x;
-    blue = chroma;
-  } else if (huePrime < 5) {
-    red = x;
-    blue = chroma;
-  } else {
-    red = chroma;
-    blue = x;
-  }
-
-  const match = lightness - (chroma / 2);
-  return {
-    alpha,
-    blue: blue + match,
-    green: green + match,
-    red: red + match,
-  };
-};
-
-const oklchString = ({ alpha, chroma, hue, lightness }) => {
-  const alphaPart = alpha < 1 ? ` / ${format(alpha * 100, 0)}%` : '';
-  return `oklch(${format(lightness * 100, 1)}% ${format(chroma, 3)} ${format(hue, 2)}${alphaPart})`;
-};
-
-const rgbString = ({ alpha, blue, green, red }) => {
-  const base = `rgb(${toByte(red)} ${toByte(green)} ${toByte(blue)})`;
-  return alpha < 1 ? `${base.replace('rgb', 'rgb').replace(')', ` / ${format(alpha * 100, 0)}%)`)}` : base;
-};
-
-const hslString = ({ alpha, hue, lightness, saturation }) => {
-  const base = `hsl(${format(hue, 0)} ${format(saturation * 100, 1)}% ${format(lightness * 100, 1)}%)`;
-  return alpha < 1 ? base.replace(')', ` / ${format(alpha * 100, 0)}%)`) : base;
-};
+const { rgbToHex } = colorTools;
 
 const tipFor = ({ chroma, lightness }) => {
   if (chroma < 0.035) {
@@ -197,14 +101,14 @@ const tipFor = ({ chroma, lightness }) => {
   }
 
   if (lightness > 0.82) {
-    return 'Try reducing chroma for a pale surface. High lightness does not guarantee readable text: check contrast against the actual background.';
+    return 'Try reducing chroma for a pale surface. Check text contrast against the background you intend to use.';
   }
 
   if (lightness < 0.38) {
     return 'Try a low-chroma dark tone for text or a dark surface. Very dark colors have less room for chroma within sRGB.';
   }
 
-  return 'This is the OKLCH sweet spot: tweak lightness for perceived brightness, then tune chroma for intensity without rewriting the entire color.';
+  return 'Try changing lightness with hue held fixed. Use the color scale to compare the lighter and darker shades side by side.';
 };
 
 const createRampNode = () => {
@@ -252,13 +156,13 @@ const renderRamps = (hslBase) => {
   rampStops.forEach((lightness, index) => {
     updateRampNode(
       rampNodes.oklch[index],
-      oklchString({ ...state, alpha: 1, lightness }),
+      `oklch(${lightness} ${state.chroma} ${state.hue})`,
       `${format(lightness * 100, 0)}%`
     );
   });
 
   rampStops.forEach((lightness, index) => {
-    const rgb = hslToRgb({ ...hslBase, alpha: 1, lightness });
+    const rgb = colorTools.hslToRgb(hslBase.hueDegrees, hslBase.saturation, lightness, 1);
     updateRampNode(
       rampNodes.hsl[index],
       rgbToHex(rgb),
@@ -269,51 +173,101 @@ const renderRamps = (hslBase) => {
 
 const updatePresetButtons = (activeKey) => {
   presetButtons.forEach((button) => {
-    button.classList.toggle('is-active', button.dataset.preset === activeKey);
     button.setAttribute('aria-pressed', String(button.dataset.preset === activeKey));
   });
 };
 
 const updateControls = () => {
-  controls.forEach((input) => {
-    const channel = input.dataset.channel;
-    if (channel === 'lightness') {
-      input.value = String(state.lightness);
-    } else if (channel === 'chroma') {
+  for (const input of controls) {
+    const key = input.dataset.channel;
+    if (key === 'chroma' && (state.chroma > Number(input.max) || document.activeElement !== input)) {
       input.max = String(Math.max(0.4, state.chroma));
-      input.value = String(state.chroma);
-    } else if (channel === 'hue') {
-      input.value = String(state.hue);
-    } else if (channel === 'alpha') {
-      input.value = String(state.alpha);
     }
-  });
+    input.value = key === 'alpha' ? state.alpha * 100 : state[key];
+  }
 };
+
+const background = document.querySelector('[data-background]');
+const contrast = document.querySelector('[data-contrast]');
+const sample = document.querySelector('[data-sample]');
+function renderContrast(rgb) {
+  const ratio = colorTools.contrastRatio(rgb, background.value);
+  const result = ratio >= 4.5 ? 'Pass' : ratio >= 3 ? 'Large text only' : 'Fail';
+  contrast.textContent = `${(Math.floor(ratio * 100) / 100).toFixed(2)}∶1 · ${result}`;
+  sample.style.backgroundColor = background.value;
+  sample.style.color = currentFormats.rgb;
+}
+background.addEventListener('input', () => renderContrast(oklchToSrgb({ ...state, alpha: state.alpha, lightness: state.lightness / 100 })));
+
+let rampKey = '';
+let ramp = [];
+function renderScale(color) {
+  const key = `${color.chroma}/${color.hueDegrees}/${color.alpha}`;
+  if (rampKey === key) return;
+  rampKey = key;
+  ramp = colorTools.scale(color);
+  ramp.forEach(({ step, css }, index) => {
+    let button = tokenCloud.children[index];
+    if (!button) {
+      button = document.createElement('button');
+      button.append(document.createElement('span'), document.createElement('code'));
+      button.addEventListener('click', () => {
+        Object.assign(state, channels(colorTools.parseColorInput(ramp[index].css)));
+        customColorChanged();
+      });
+      tokenCloud.append(button);
+    }
+    const hex = rgbToHex(colorTools.oklchToSrgb(colorTools.parseColorInput(css)));
+    button.firstChild.style.backgroundColor = css;
+    button.lastChild.textContent = hex;
+    button.title = `${step} · ${css}`;
+    button.setAttribute('aria-label', `Select shade ${step} · ${hex}`);
+  });
+}
+
+const tracks = document.querySelectorAll('.control input');
+const chromaTrack = document.querySelector('[data-channel="chroma"]');
+let trackKey = '';
+function renderTracks(color, hex) {
+  const key = `${color.lightness}/${color.chroma}/${color.hueDegrees}/${chromaTrack.max}`;
+  if (key === trackKey) return;
+  trackKey = key;
+  const solid = hex.slice(0, 7);
+  for (const track of tracks) {
+    const channel = track.dataset.channel;
+    if (channel === 'hue') continue;
+    if (channel === 'alpha') {
+      track.style.setProperty('--track', `linear-gradient(to right, ${solid}00, ${solid})`);
+      continue;
+    }
+    const max = channel === 'lightness' ? 1 : Number(track.max);
+    const stops = Array.from({ length: 17 }, (_, i) =>
+      rgbToHex(colorTools.oklchToSrgb({ ...color, alpha: 1, [channel]: i * max / 16 })));
+    track.style.setProperty('--track', `linear-gradient(to right, ${stops.join(',')})`);
+  }
+}
 
 const applyState = () => {
   const normalized = {
-    alpha: state.alpha / 100,
+    alpha: state.alpha,
     chroma: state.chroma,
     hue: state.hue,
     lightness: state.lightness / 100,
   };
 
-  const oklch = oklchString(normalized);
   const canonical = { ...normalized, hueDegrees: normalized.hue };
   const rgb = colorTools.oklchToSrgb(canonical);
+  currentFormats = colorTools.colorFormats(canonical);
+  const { oklch, hex, rgb: rgbEquivalent, hsl: hslEquivalent } = currentFormats;
   scheduleAmbient();
   document.querySelector('[data-shared-swatch]').style.background = oklch;
   document.querySelector('[data-shared-color]').textContent = oklch;
   updateControls();
-  renderWheel(canonical);
+  renderWheel(canonical, rgb);
   renderConverter(canonical);
-  const hex = rgbToHex(rgb);
-  const hsl = rgbToHsl(rgb);
-  const hslEquivalent = hslString(hsl);
-  const rgbEquivalent = rgbString(rgb);
-
-  document.querySelector('#playground').style.setProperty('--live-color', oklch);
-  document.querySelector('#playground').style.setProperty('--live-color-soft', oklchString({ ...normalized, alpha: 0.24 }));
+  renderScale(canonical);
+  renderContrast(rgb);
+  renderTracks(canonical, hex);
 
   selectors.name.textContent = state.name;
   selectors.oklch.textContent = oklch;
@@ -323,18 +277,18 @@ const applyState = () => {
   selectors.hexHero.textContent = hex;
   selectors.hexRow.textContent = `hex ${hex}`;
   selectors.rgb.textContent = rgbEquivalent;
-  selectors.rgbHero.textContent = rgbEquivalent;
   selectors.rgbRow.textContent = rgbEquivalent;
   selectors.hsl.textContent = hslEquivalent;
   selectors.hslRow.textContent = hslEquivalent;
-  selectors.liveCode.textContent = `background: ${oklch};`;
   selectors.css.textContent = `:root {\n  --brand: ${oklch};\n  --brand-hex: ${hex};\n}`;
-  selectors.previewSurface.style.background =
-    `radial-gradient(circle at 30% 28%, rgba(255,255,255,0.18), transparent 18%), linear-gradient(135deg, rgba(255,255,255,0.12), transparent 70%), ${oklch}`;
+  selectors.previewSurface.style.backgroundColor = oklch;
+  const ink = colorTools.contrastRatio(rgb, '#ffffff') >= 4.5 ? '#fff' : '#000';
+  selectors.previewSurface.parentElement.style.color = ink;
+  wheelValue.style.color = ink;
   selectors.lightness.textContent = `${format(state.lightness, 1)}%`;
-  selectors.chroma.textContent = format(state.chroma, 3);
-  selectors.hue.textContent = `${format(state.hue, 2)}deg`;
-  selectors.alpha.textContent = `${format(state.alpha, 0)}%`;
+  selectors.chroma.textContent = format(state.chroma, 4);
+  selectors.hue.textContent = `${format(state.hue, 2)}°`;
+  selectors.alpha.textContent = `${format(state.alpha * 100, 2)}%`;
   selectors.tip.textContent = tipFor(normalized);
 
   document.querySelectorAll('[data-formula]').forEach((element) => {
@@ -347,11 +301,11 @@ const applyState = () => {
     const channel = ramp.dataset.lessonRamp;
     const maximum = { lightness: 1, chroma: 0.3, hue: 360 }[channel];
     const stops = Array.from({ length: 25 }, (_, index) =>
-      rgbString(oklchToSrgb({ ...normalized, alpha: 1, [channel]: maximum * index / 24 })));
+      rgbToHex(oklchToSrgb({ ...normalized, alpha: 1, [channel]: maximum * index / 24 })));
     ramp.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
   });
 
-  renderRamps(hsl);
+  if (comparisonVisible) renderRamps(colorTools.rgbToHsl(rgb));
 };
 
 const scheduleApplyState = () => {
@@ -365,64 +319,21 @@ const scheduleApplyState = () => {
   });
 };
 
-const buildCloud = () => {
-  if (!tokenCloud || tokenCloud.childElementCount > 0) {
-    return;
-  }
-
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReducedMotion) {
-    tokenCloud.hidden = true;
-    return;
-  }
-
-  const tokenLimit = window.matchMedia('(max-width: 900px)').matches ? 5 : cloudTokens.length;
-  const fragment = document.createDocumentFragment();
-
-  cloudTokens.slice(0, tokenLimit).forEach((token, index) => {
-    const span = document.createElement('span');
-    span.textContent = token;
-    span.style.left = `${6 + ((index * 11.5) % 86)}%`;
-    span.style.top = `${7 + ((index * 8.5) % 78)}%`;
-    span.style.setProperty('--rotate', `${(-18 + (index * 7)) % 24}deg`);
-    span.style.setProperty('--dur', `${11 + ((index * 1.3) % 7)}s`);
-    span.style.setProperty('--delay', `${(index % 5) * -1.4}s`);
-    fragment.append(span);
-  });
-
-  tokenCloud.append(fragment);
-};
-
 controls.forEach((input) => {
   input.addEventListener('input', () => {
-    const channel = input.dataset.channel;
-    const numeric = Number(input.value);
-
-    if (channel === 'lightness') {
-      state.lightness = numeric;
-    } else if (channel === 'chroma') {
-      state.chroma = numeric;
-    } else if (channel === 'hue') {
-      state.hue = numeric;
-    } else if (channel === 'alpha') {
-      state.alpha = numeric;
-    }
-
-    updatePresetButtons('');
-    state.name = 'Your custom color';
-    scheduleApplyState();
+    const key = input.dataset.channel;
+    state[key] = Number(input.value) / (key === 'alpha' ? 100 : 1);
+    customColorChanged();
   });
 });
 
 presetButtons.forEach((button) => {
+  const key = button.dataset.preset;
+  const preset = presets[key];
+  button.style.setProperty('--dot', `oklch(${preset.lightness}% ${preset.chroma} ${preset.hue})`);
   button.addEventListener('click', () => {
-    const key = button.dataset.preset;
-    if (!key || !presets[key]) {
-      return;
-    }
-
-    Object.assign(state, presets[key]);
-    updateControls();
+    clearDraft();
+    Object.assign(state, preset);
     updatePresetButtons(key);
     applyState();
   });
@@ -442,6 +353,8 @@ const channelNames = ['red', 'green', 'blue'];
 const gamutMap = document.querySelector('[data-gamut-map]');
 const gamutCanvas = document.querySelector('[data-gamut-canvas]');
 const gamutContext = gamutCanvas.getContext('2d');
+const gamutSpace = document.querySelector('[data-gamut-space]');
+gamutSpace.addEventListener('change', scheduleApplyState);
 let gamutCacheKey = '';
 let gamutScale = 0.4;
 let pendingRaster = null, rasterBusy = false, rasterWorker;
@@ -449,39 +362,52 @@ try {
   rasterWorker = new Worker(new URL('./gamut-worker.js?v=3', import.meta.url), { type: 'module' });
   rasterWorker.onmessage = ({ data }) => {
     rasterBusy = false;
-    if (data.key === gamutCacheKey) {
-      gamutContext.putImageData(new ImageData(data.pixels, data.width, data.height), 0, 0);
-      document.querySelector('[data-map-boundary]').setAttribute('d', data.boundary);
-      gamutCanvas.hidden = false;
-      gamutMap.setAttribute('aria-busy', 'false');
-    }
+    if (data.key === gamutCacheKey) drawRaster(data);
     sendRaster();
   };
   rasterWorker.onerror = () => {
-    rasterWorker.terminate(); rasterWorker = null; rasterBusy = false;
-    gamutCanvas.hidden = true;
-    gamutMap.setAttribute('aria-busy', 'false');
-    document.querySelector('[data-map-boundary]').setAttribute('d', '');
-    document.querySelector('[data-raster-note]').textContent = 'Map shading unavailable. Coordinates, wheel and conversions still work.';
+    rasterWorker.terminate();
+    rasterWorker = undefined;
+    rasterBusy = false;
+    gamutCacheKey = '';
+    scheduleApplyState();
   };
 } catch {
+  // The same small raster also runs locally when module workers are unavailable.
+}
+if (!gamutContext) {
   document.querySelector('[data-raster-note]').textContent = 'Map shading unavailable. Coordinates, wheel and conversions still work.';
 }
+function drawRaster(data) {
+  gamutContext.putImageData(new ImageData(data.pixels, data.width, data.height), 0, 0);
+  document.querySelector('[data-map-boundary]').setAttribute('d', data.boundary);
+  gamutMap.setAttribute('aria-busy', 'false');
+}
 function sendRaster() {
-  // At most one running job and one latest request; no stale drag backlog.
-  if (!rasterWorker || rasterBusy || !pendingRaster) return;
-  rasterBusy = true; rasterWorker.postMessage(pendingRaster); pendingRaster = null;
+  // At most one running job and one latest request, including during fast drags.
+  if (rasterBusy || !pendingRaster) return;
+  if (rasterWorker) {
+    rasterBusy = true;
+    rasterWorker.postMessage(pendingRaster);
+  } else {
+    drawRaster(colorTools.gamutRaster(pendingRaster));
+  }
+  pendingRaster = null;
 }
 function renderGamutMap(color) {
-  gamutScale = Math.max(0.4, Math.ceil(Math.min(color.chroma, 1) * 10) / 10);
-  const key = `${color.hueDegrees}/${gamutScale}`;
+  if (document.activeElement !== gamutMap || color.chroma > gamutScale) {
+    gamutScale = Math.max(0.4, Math.ceil(Math.min(color.chroma, 1) * 10) / 10);
+  }
+  const p3 = gamutSpace.value === 'p3';
+  const key = `${color.hueDegrees}/${gamutScale}/${p3}`;
   if (key !== gamutCacheKey && gamutContext) {
     gamutCacheKey = key;
     gamutMap.setAttribute('aria-busy', String(Boolean(rasterWorker)));
-    pendingRaster = { key, hue: color.hueDegrees, scale: gamutScale, width: gamutCanvas.width, height: gamutCanvas.height };
+    pendingRaster = { key, p3, hue: color.hueDegrees, scale: gamutScale, width: gamutCanvas.width, height: gamutCanvas.height };
     sendRaster();
   }
-  const boundaryC = colorTools.maxSrgbChroma(color.lightness, color.hueDegrees, color.chroma);
+  const inside = colorTools.isOklchInSrgbGamut(color);
+  const boundaryC = inside ? color.chroma : colorTools.maxSrgbChroma(color.lightness, color.hueDegrees, color.chroma);
   const x = Math.min(1, color.chroma / gamutScale) * 256, y = (1 - color.lightness) * 176;
   const fallbackX = Math.min(color.chroma, boundaryC) / gamutScale * 256;
   for (const [selector, position] of [['[data-map-marker]', x], ['[data-map-fallback]', fallbackX]]) {
@@ -491,12 +417,17 @@ function renderGamutMap(color) {
   guide.setAttribute('x1', x); guide.setAttribute('x2', fallbackX); guide.setAttribute('y1', y); guide.setAttribute('y2', y);
   document.querySelector('[data-map-hue]').textContent = `Hue ${format(color.hueDegrees)}°`;
   document.querySelector('[data-map-scale]').textContent = `Vivid · C ${format(gamutScale)} →`;
-  const inside = colorTools.isOklchInSrgbGamut(color);
-  document.querySelector('[data-map-status]').textContent = `L ${format(color.lightness * 100, 1)}% · C ${format(color.chroma, 4)} · ${inside ? 'Inside sRGB' : `Outside sRGB — fallback C ${format(boundaryC, 4)}`}${color.chroma > gamutScale ? ' · Marker pinned: chroma exceeds map scale' : ''}`;
+  const status = document.querySelector('[data-map-status]');
+  status.dataset.inside = String(inside);
+  const gamut = inside ? 'In gamut (sRGB)' : colorTools.inP3(color) ? 'Outside sRGB · In Display P3' : 'Outside Display P3';
+  status.textContent = gamut + (color.chroma > gamutScale ? ' · Marker at edge' : '');
+  gamutMap.setAttribute('aria-label', `Lightness ${format(state.lightness)}%, chroma ${format(state.chroma, 4)}. ${gamut}`);
   document.querySelector('[data-fit-gamut]').disabled = inside;
+  return boundaryC;
 }
 function customColorChanged() {
-  state.name = 'Your custom color'; updatePresetButtons(''); scheduleApplyState();
+  clearDraft();
+  state.name = 'Custom color'; updatePresetButtons(''); scheduleApplyState();
 }
 let mapRect;
 function mapPointer(event) {
@@ -539,15 +470,14 @@ const wheelStops = Array.from({ length: 73 }, (_, i) => {
   return `${rgbToHex(colorTools.oklchToSrgb({ lightness: .72, chroma: .14, hueDegrees: hue, alpha: 1 }))} ${hue}deg`;
 });
 hueWheel.style.background = `conic-gradient(${wheelStops.join(',')})`;
-function renderWheel(color) {
+function renderWheel(color, rgb) {
   const angle = color.hueDegrees * Math.PI / 180;
   wheelMarker.style.left = `${50 + 42 * Math.sin(angle)}%`;
   wheelMarker.style.top = `${50 - 42 * Math.cos(angle)}%`;
-  wheelSwatch.style.background = oklchString({ ...color, hue: color.hueDegrees });
+  wheelSwatch.style.background = currentFormats.oklch;
   wheelValue.textContent = `${format(color.hueDegrees, 1)}°`;
   hueWheel.setAttribute('aria-valuenow', format(color.hueDegrees, 2));
   hueWheel.setAttribute('aria-valuetext', `${format(color.hueDegrees, 1)} degrees OKLCH hue`);
-  const rgb = colorTools.oklchToSrgb(color);
   for (const channel of channelNames) {
     document.querySelector(`[data-mini-value="${channel}"]`).textContent = Math.round(rgb[channel] * 255);
     document.querySelector(`[data-mini-bar="${channel}"]`).style.transform = `scaleX(${rgb[channel]})`;
@@ -575,25 +505,24 @@ hueWheel.addEventListener('keydown', (event) => {
   state.hue = event.key === 'Home' ? 0 : event.key === 'End' ? 359 : (state.hue + (['ArrowRight', 'ArrowUp'].includes(event.key) ? step : -step) + 360) % 360;
   customColorChanged();
 });
+let comparisonVisible = false;
+new IntersectionObserver(([entry]) => {
+  comparisonVisible = entry.isIntersecting;
+  if (comparisonVisible) scheduleApplyState();
+}, { rootMargin: '150px' }).observe(oklchRamp);
 let labVisible = false;
 new IntersectionObserver(([entry]) => { labVisible = entry.isIntersecting; if (labVisible) scheduleApplyState(); }, { rootMargin: '150px' }).observe(document.querySelector('#lightness-lab'));
 function renderConverter(color) {
-  renderGamutMap(color);
-  currentFormats = colorTools.colorFormats(color);
-  const fallbackC = colorTools.isOklchInSrgbGamut(color) ? color.chroma : Math.min(color.chroma, colorTools.maxSrgbChroma(color.lightness, color.hueDegrees, color.chroma));
+  const fallbackC = renderGamutMap(color);
   document.querySelector('[data-original-preview]').style.backgroundColor = currentFormats.oklch;
   document.querySelector('[data-fallback-preview]').style.backgroundColor = currentFormats.rgb;
   document.querySelector('[data-fallback-change]').textContent = `C ${format(color.chroma, 4)} → ${format(fallbackC, 4)} · L and H unchanged · ${currentFormats.hex}`;
   document.querySelector('[data-fallback-css]').textContent = `.brand {\n  color: ${currentFormats.rgb};\n  color: ${currentFormats.oklch};\n}`;
   document.querySelector('[data-lch-output]').value = colorTools.srgbFallbackLch(color);
-  formatInputs.forEach((input) => {
-    if (input !== document.activeElement) {
-      input.value = currentFormats[input.dataset.formatInput];
-      input.removeAttribute('aria-invalid');
-    }
-  });
-  if (!formatInputs.some((input) => input.getAttribute('aria-invalid') === 'true')) {
-    converterStatus.textContent = 'All six formats are linked. Numeric CSS colors only; conversions stay in your browser. Rounded sRGB formats may lose wide-gamut color and precision.';
+  for (const input of formatInputs) {
+    const value = currentFormats[input.dataset.formatInput];
+    if (input !== draft && input.value !== value) input.value = value;
+    if (input.title !== value) input.title = value;
   }
   if (!labVisible) return;
   document.querySelector('[data-lab-value]').textContent = `${format(state.lightness, 1)}%`;
@@ -642,26 +571,84 @@ function renderConverter(color) {
   }));
   document.querySelector('[data-step-note]').textContent = `Channel changes from L ${format(Math.max(0, state.lightness - 10), 1)}% to ${format(state.lightness, 1)}%, with identical C and H. Curves use chroma-reduced sRGB where needed; they are not raw OKLCH channels.`;
 }
-formatInputs.forEach((input) => {
+let draft;
+const copyButtons = document.querySelectorAll('[data-copy-format], [data-share], [data-copy-scale]');
+function clearDraft() {
+  if (!draft) return;
+  draft.removeAttribute('aria-invalid');
+  draft.value = currentFormats[draft.dataset.formatInput];
+  draft = undefined;
+  converterStatus.textContent = '';
+  for (const button of copyButtons) button.disabled = false;
+}
+function flushRender() {
+  if (!renderFrame) return;
+  cancelAnimationFrame(renderFrame);
+  renderFrame = 0;
+  applyState();
+}
+for (const input of formatInputs) {
   input.addEventListener('input', () => {
+    if (draft !== input) clearDraft();
+    draft = input;
     const parsed = colorTools.parseColorInput(input.value);
+    for (const button of copyButtons) button.disabled = !parsed;
     input.setAttribute('aria-invalid', String(!parsed));
-    if (!parsed) { converterStatus.textContent = 'Enter a complete numeric HEX, RGB, HSL, HWB, Oklab or OKLCH color. Your last valid color is kept.'; return; }
-    Object.assign(state, { lightness: parsed.lightness * 100, chroma: parsed.chroma, hue: parsed.hueDegrees, alpha: parsed.alpha * 100, name: 'Your custom color' });
-    converterStatus.textContent = 'All formats updated. OKLCH and Oklab preserve wide-gamut color; HEX, RGB, HSL and HWB use sRGB.';
-    updateControls(); updatePresetButtons(''); scheduleApplyState();
+    converterStatus.textContent = parsed ? '' : 'Incomplete color. Press Escape to restore.';
+    if (!parsed) return;
+    Object.assign(state, channels(parsed), { name: 'Custom color' });
+    updatePresetButtons('');
+    scheduleApplyState();
   });
-  input.addEventListener('blur', () => { if (input.getAttribute('aria-invalid') !== 'true') input.value = currentFormats[input.dataset.formatInput]; });
-});
-document.querySelectorAll('[data-copy-format]').forEach((button) => button.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(currentFormats[button.dataset.copyFormat]); converterStatus.textContent = `${button.dataset.copyFormat.toUpperCase()} copied.`; }
-  catch { converterStatus.textContent = 'Clipboard unavailable. Select the value and copy it manually.'; }
-}));
-document.querySelector('.color-anatomy').addEventListener('toggle', scheduleApplyState);
-// Background positions stay still; their hues follow the shared color state.
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (input.getAttribute('aria-invalid') !== 'true') input.blur();
+    }
+    if (event.key === 'Escape') { flushRender(); clearDraft(); input.select(); }
+  });
+  input.addEventListener('blur', () => {
+    if (input === draft && input.getAttribute('aria-invalid') !== 'true') {
+      flushRender();
+      clearDraft();
+    }
+  });
+}
 
-updateControls();
-updatePresetButtons('cherry');
+const feedback = document.querySelector('[data-feedback]');
+const manualCopy = document.querySelector('[data-manual-copy]');
+let feedbackTimer;
+async function copy(value, label) {
+  clearTimeout(feedbackTimer);
+  manualCopy.hidden = true;
+  try {
+    await navigator.clipboard.writeText(value);
+    feedback.textContent = `${label} copied`;
+  } catch {
+    manualCopy.value = value;
+    manualCopy.hidden = false;
+    manualCopy.select();
+    feedback.textContent = 'Clipboard unavailable. Copy the selected text.';
+  }
+  feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 2800);
+}
+manualCopy.addEventListener('blur', () => { manualCopy.hidden = true; });
+for (const button of copyButtons) {
+  button.addEventListener('click', () => {
+    flushRender();
+    const { copyFormat, copyScale } = button.dataset;
+    if (copyFormat) return copy(currentFormats[copyFormat], copyFormat.toUpperCase());
+    if (copyScale) return copy(colorTools.tokens(ramp, copyScale === 'theme'), copyScale === 'theme' ? 'Tailwind theme' : 'CSS variables');
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set('color', `oklch(${state.lightness}% ${state.chroma} ${state.hue} / ${state.alpha})`);
+    url.hash = 'playground';
+    return copy(url.href, 'Color link');
+  });
+}
+document.querySelector('.color-anatomy').addEventListener('toggle', scheduleApplyState);
+const shared = colorTools.parseColorInput(new URLSearchParams(location.search).get('color') || '');
+if (shared) Object.assign(state, channels(shared), { name: 'Shared color' });
+updatePresetButtons(shared ? '' : 'cherry');
 applyState();
 
 // Native dialog keeps keyboard focus inside the gallery and supports Escape.

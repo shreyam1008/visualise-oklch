@@ -1,8 +1,8 @@
 {
   "name": "visualise-oklch",
   "displayName": "Visualise OKLCH",
-  "description": "See OKLCH colors inline, use the native color picker, and open a custom OKLCH editor from hover with independent lightness, chroma, hue, and alpha controls.",
-  "version": "2.1.1",
+  "description": "Preview OKLCH inline, use the native color picker or edit multiple colors together. Check contrast and gamut, then copy CSS or Tailwind v4 scales.",
+  "version": "3.0.0",
   "preview": false,
   "license": "Apache-2.0",
   "icon": "icon.png",
@@ -113,34 +113,34 @@
         "visualiseOklch.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Enable inline OKLCH swatches."
+          "description": "Enable Visualise OKLCH previews, hover actions, editing and conversion."
         },
         "visualiseOklch.fullScanMaxChars": {
           "type": "number",
           "default": 250000,
           "minimum": 25000,
-          "description": "Fully scan documents up to this size in characters before falling back to padded visible-range scanning."
+          "description": "With native color decorators off, scan the entire document up to this size in characters. Larger files use padded visible ranges."
         },
         "visualiseOklch.linePadding": {
           "type": "number",
           "default": 40,
           "minimum": 0,
           "maximum": 500,
-          "description": "Extra lines scanned above and below visible ranges in large files."
+          "description": "Extra lines above and below visible ranges for fallback previews in large files."
         },
         "visualiseOklch.maxVisibleMatches": {
           "type": "number",
           "default": 500,
           "minimum": 25,
           "maximum": 5000,
-          "description": "Cap the number of rendered swatches per editor update to keep decoration work bounded."
+          "description": "Maximum fallback swatches per editor update. Unsupported expressions do not consume this limit."
         },
         "visualiseOklch.updateDelayMs": {
           "type": "number",
           "default": 120,
           "minimum": 0,
           "maximum": 1000,
-          "description": "Delay applied after text edits before previews are recalculated."
+          "description": "Delay in milliseconds after text edits before fallback previews are recalculated."
         }
       }
     }
@@ -151,7 +151,7 @@
     "build:prod": "bun build ./src/extension.ts --outfile ./dist/extension.js --target=node --format=cjs --external=vscode --minify --sourcemap=none && bun run build:picker",
     "build:picker": "bun build ./src/pickerClient.ts --outfile ./dist/picker.js --target=browser --minify",
     "build:watch": "bun build ./src/extension.ts --outfile ./dist/extension.js --target=node --format=cjs --external=vscode --watch --sourcemap=linked",
-    "build:site:colors": "bun build ./src/siteColor.ts --outfile ./docs/color-tools.js --target=browser --minify",
+    "build:site:colors": "bun build ./src/site.ts --outfile ./docs/color-tools.js --target=browser --minify",
     "build:site": "bun run build:site:colors && bun scripts/build-picker-demo.ts && node scripts/prepare-pages.mjs",
     "changeset": "changeset",
     "compile": "bun run typecheck:compat && bun run build",

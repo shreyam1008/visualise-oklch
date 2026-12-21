@@ -1,6 +1,24 @@
 # Visualise OKLCH distribution log
 
-## Current distribution — 12 September 2026 UTC
+## Version 3.0.0 release candidate · 21 December 2026
+
+The repository contains a 3.0.0 candidate. The last confirmed public release is [v2.1.1](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1). The download link in the candidate website points to that release. The public records in [product.json](../product.json) track published versions separately from the local package.
+
+| Channel | Version | Status |
+| --- | --- | --- |
+| Package | 3.0.0 | Release candidate |
+| GitHub Release | 2.1.1 | Live |
+| Product website | 2.1.1 | Live |
+| Open VSX | 2.1.1 | Live |
+| VS Code Marketplace | 2.1.1 | Live |
+
+The candidate adds multi-color edits and token tools while keeping the runtime dependency-free. Its 91,812-byte VSIX installed in isolated VS Code 1.96.0 and 1.151.1 profiles. See the [performance measurements](performance.md) for the tradeoffs and test scope. Before release, check the native and custom pickers on target displays, confirm store image rendering and finalize the candidate labels.
+
+Use `bun run verify:local` before packaging. Once a public release and its VSIX exist, update the GitHub record, download URL and visible label together. Update each remaining record only after confirming its public version. Run `bun run verify` when all channels agree. See the [release checklist](../README.md#versioning-and-releases).
+
+## Historical entries
+
+### 2.1.1 distribution snapshot — 12 September 2026 UTC
 
 Version 2.1.1 is live on GitHub, the website, Open VSX, and the VS Code Marketplace, and installed locally. Fresh anonymous store requests confirm 2.1.1; previously cached unqualified listing URLs may briefly show 2.1.0.
 
@@ -16,9 +34,7 @@ Release workflow: https://github.com/shreyam1008/visualise-oklch/actions/runs/34
 
 The public Open VSX README and Marketplace page both include Open OKLCH picker, the two screenshots, and the package-size explanation. The website serves both image assets with HTTP 200. CI verifies local source before publication; `bun run verify` additionally verifies live channel alignment using release-qualified requests to avoid stale CDN snapshots.
 
-## Historical entries
-
-## Current distribution — 12 September 2026 UTC
+### 2.1.0 distribution snapshot — 12 September 2026 UTC
 
 All public release channels serve **2.1.0**. This snapshot supersedes the pending-upload and 2.0.5 statements in the dated history below.
 

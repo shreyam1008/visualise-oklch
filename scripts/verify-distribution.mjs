@@ -11,16 +11,19 @@ export function assertVersion(source, actual, expected) {
   }
 }
 
-export function checkSite(html, expected, product) {
+export function checkSite(html, expected, product, downloadVersion = expected) {
   const versions = [...html.matchAll(/"softwareVersion"\s*:\s*"([^"]+)"/g)].map(match => match[1]);
   if (versions.length === 0) throw new Error('site: missing softwareVersion');
   for (const version of versions) assertVersion('site softwareVersion', version, expected);
   const tags = [...html.matchAll(/\/releases\/tag\/v([^"\s<>]+)/g)].map(match => match[1]);
-  if (tags.length === 0) throw new Error('site: missing release link');
-  for (const tag of tags) assertVersion('site release link', tag, expected);
-  const labels = [...html.matchAll(/\bv(\d+\.\d+\.\d+) release\b/g)].map(match => match[1]);
+  for (const tag of tags) assertVersion('site release link', tag, downloadVersion);
+  if (!html.includes(`${product.repository}/releases/tag/v${downloadVersion}`)) throw new Error('site: missing release link');
+  const labels = [...html.matchAll(/\bv(\d+\.\d+\.\d+) release\b( candidate\b)?/g)];
   if (labels.length === 0) throw new Error('site: missing visible release version');
-  for (const label of labels) assertVersion('site visible release', label, expected);
+  for (const [, label, candidate] of labels) {
+    assertVersion('site visible release', label, expected);
+    if (Boolean(candidate) !== (downloadVersion !== expected)) throw new Error('site: incorrect release candidate label');
+  }
   for (const channel of ['Open VSX', 'Visual Studio Marketplace']) {
     const store = product.distributions.find(item => item.channel === channel);
     if (!store || !html.includes(`href="${store.url}"`)) throw new Error(`site: missing ${channel} link`);
@@ -34,25 +37,38 @@ export function marketplaceVersion(html) {
   return values[0];
 }
 
-export async function verifyDistribution({ live = true, fetcher = fetch, records } = {}) {
-  const pkg = JSON.parse(read('package.json'));
-  const product = records ?? JSON.parse(read('product.json'));
-  const expected = pkg.version;
-  checkSite(read('docs/index.html'), expected, product);
-  // Recorded public versions remain historical facts while a new release is prepared.
+function checkRecords(product, expected, site, log, live) {
+  // Only a local candidate can advertise a new version alongside an older,
+  // published download. Full verification always requires a stable release.
+  const tag = product.distributions.find(item => item.channel === 'Git tag');
+  if (!tag?.version || tag.status !== 'live') throw new Error('product.json: missing published Git tag');
+  assertVersion('product.json release URL', tag.url, `${product.repository}/releases/tag/v${tag.version}`);
+  checkSite(site, expected, product, live ? expected : tag.version);
+  const rows = log.split('## Historical entries')[0].split('\n');
+  const row = channel => rows.find(line => line.startsWith(`| ${channel} |`))?.split('|');
+  const readVersion = channel => row(channel)?.[2]?.trim();
+  assertVersion('distribution log Package', readVersion('Package'), expected);
+  assertVersion('distribution log GitHub Release', readVersion('GitHub Release'), tag.version);
   if (!live) return;
+  if (row('Package')?.[3]?.trim() !== 'Released') throw new Error('distribution log: package is not released');
   for (const channel of ['Product website', 'Git tag', 'Open VSX', 'Visual Studio Marketplace']) {
     const record = product.distributions.find(item => item.channel === channel);
     assertVersion(`product.json ${channel}`, record?.version, expected);
     if (record.status !== 'live') throw new Error(`${channel}: distribution record is not live`);
   }
-  const tag = product.distributions.find(item => item.channel === 'Git tag');
-  assertVersion('product.json release URL', tag.url.split('/releases/tag/v')[1], expected);
-  const log = read('docs/distribution-log.md').split('## Historical entries')[0];
-  for (const channel of ['Package', 'GitHub Release', 'Product website', 'Open VSX', 'VS Code Marketplace']) {
-    const row = log.split('\n').find(line => line.startsWith(`| ${channel} |`));
-    assertVersion(`distribution log ${channel}`, row?.split('|')[2]?.trim(), expected);
+  for (const channel of ['Product website', 'Open VSX', 'VS Code Marketplace']) {
+    assertVersion(`distribution log ${channel}`, readVersion(channel), expected);
   }
+}
+
+export async function verifyDistribution({
+  live = true, fetcher = fetch, records, site = read('docs/index.html'), log = read('docs/distribution-log.md'),
+} = {}) {
+  const pkg = JSON.parse(read('package.json'));
+  const product = records ?? JSON.parse(read('product.json'));
+  const expected = pkg.version;
+  checkRecords(product, expected, site, log, live);
+  if (!live) return;
   async function get(url, json = false) {
     const requestUrl = new URL(url);
     requestUrl.searchParams.set('release', expected);
