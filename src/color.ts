@@ -267,95 +267,71 @@ const isInLinearSrgbGamut = ({ blue, green, red }: LinearRgbColor): boolean => (
 
 export const isOklchInSrgbGamut = (parsed: ParsedOklch): boolean => isInLinearSrgbGamut(oklchToLinearSrgb(parsed));
 
-export const maxSrgbChroma = (lightness: number, hueDegrees: number, upperBound = 0.5): number => {
-  const normalizedLightness = clamp(lightness, 0, 1);
-  const normalizedUpperBound = Math.max(0, upperBound);
-
-  if (normalizedLightness === 0 || normalizedLightness === 1 || normalizedUpperBound === 0) {
-    return 0;
-  }
-
-  const boundaryCandidate: ParsedOklch = {
-    alpha: 1,
-    chroma: normalizedUpperBound,
-    hueDegrees: wrapDegrees(hueDegrees),
-    lightness: normalizedLightness,
+// At fixed L and H, each LMS component before cubing is linear in C.
+const hueDirection = (degrees: number) => {
+  const angle = degrees * (Math.PI / 180);
+  const a = Math.cos(angle);
+  const b = Math.sin(angle);
+  return {
+    l: 0.3963377774 * a + 0.2158037573 * b,
+    m: -0.1055613458 * a - 0.0638541728 * b,
+    s: -0.0894841775 * a - 1.291485548 * b,
   };
-  if (isOklchInSrgbGamut(boundaryCandidate)) {
-    return normalizedUpperBound;
-  }
-
-  let low = 0;
-  let high = normalizedUpperBound;
-  for (let iteration = 0; iteration < 20; iteration += 1) {
-    const candidateChroma = (low + high) / 2;
-    if (isOklchInSrgbGamut({
-      ...boundaryCandidate,
-      chroma: candidateChroma,
-    })) {
-      low = candidateChroma;
-    } else {
-      high = candidateChroma;
-    }
-  }
-
-  return low;
 };
+type Direction = ReturnType<typeof hueDirection>;
+const cube = (x: number): number => x * x * x;
 
-const oklchToLinearSrgb = ({ alpha, chroma, hueDegrees, lightness }: ParsedOklch): LinearRgbColor => {
-  const hueRadians = hueDegrees * (Math.PI / 180);
-  const a = chroma * Math.cos(hueRadians);
-  const b = chroma * Math.sin(hueRadians);
-
-  const lComponent = lightness + (0.3963377774 * a) + (0.2158037573 * b);
-  const mComponent = lightness - (0.1055613458 * a) - (0.0638541728 * b);
-  const sComponent = lightness - (0.0894841775 * a) - (1.291485548 * b);
-
-  const l = lComponent ** 3;
-  const m = mComponent ** 3;
-  const s = sComponent ** 3;
-
+const linearAt = (lightness: number, chroma: number, direction: Direction, alpha: number): LinearRgbColor => {
+  const l = cube(lightness + direction.l * chroma);
+  const m = cube(lightness + direction.m * chroma);
+  const s = cube(lightness + direction.s * chroma);
   return {
     alpha,
-    blue: (-0.0041960863 * l) - (0.7034186147 * m) + (1.707614701 * s),
-    green: (-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s),
-    red: (4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s),
+    blue: -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    green: -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    red: 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
   };
+};
+
+const oklchToLinearSrgb = ({ alpha, chroma, hueDegrees, lightness }: ParsedOklch): LinearRgbColor =>
+  linearAt(lightness, chroma, hueDirection(hueDegrees), alpha);
+
+function searchBoundary(lightness: number, direction: Direction, high: number, allowNegativeRed: boolean): number {
+  let low = 0;
+  for (let i = 0; i < 26; i++) {
+    const mid = (low + high) * 0.5;
+    const sample = linearAt(lightness, mid, direction, 1);
+    if (allowNegativeRed && sample.red < 0) sample.red = 0;
+    if (isInLinearSrgbGamut(sample)) low = mid;
+    else high = mid;
+  }
+  return low;
+}
+
+export const maxSrgbChroma = (lightness: number, hueDegrees: number, upperBound = 0.5): number => {
+  if (lightness <= 0 || lightness >= 1 || upperBound <= 0) return 0;
+  const high = Math.min(upperBound, 0.5);
+  const hue = wrapDegrees(hueDegrees);
+  const direction = hueDirection(hue);
+  if (isInLinearSrgbGamut(linearAt(lightness, high, direction, 1))) return high;
+  // Near blue the red channel can dip below zero and come back before green
+  // hits zero or blue hits one. Check the far interval before the first exit.
+  if (hue >= 250 && hue <= 270) {
+    const far = searchBoundary(lightness, direction, high, true);
+    if (isInLinearSrgbGamut(linearAt(lightness, far, direction, 1))) return far;
+  }
+  return searchBoundary(lightness, direction, high, false);
 };
 
 const gamutMappedLinearSrgb = (parsed: ParsedOklch): LinearRgbColor => {
-  if (parsed.lightness <= 0 || parsed.lightness >= 1) {
-    const channel = clamp(parsed.lightness, 0, 1);
-    return { alpha: parsed.alpha, red: channel, green: channel, blue: channel };
+  const { lightness, chroma, hueDegrees, alpha } = parsed;
+  if (lightness <= 0 || lightness >= 1) {
+    const channel = clamp(lightness, 0, 1);
+    return { alpha, red: channel, green: channel, blue: channel };
   }
   const initial = oklchToLinearSrgb(parsed);
-  if (parsed.chroma === 0 || isInLinearSrgbGamut(initial)) {
-    return initial;
-  }
-
-  let low = 0;
-  let high = Math.min(parsed.chroma, 0.5);
-  let best = oklchToLinearSrgb({
-    ...parsed,
-    chroma: 0,
-  });
-
-  for (let iteration = 0; iteration < 24; iteration += 1) {
-    const candidateChroma = (low + high) / 2;
-    const candidate = oklchToLinearSrgb({
-      ...parsed,
-      chroma: candidateChroma,
-    });
-
-    if (isInLinearSrgbGamut(candidate)) {
-      best = candidate;
-      low = candidateChroma;
-    } else {
-      high = candidateChroma;
-    }
-  }
-
-  return best;
+  if (chroma === 0 || isInLinearSrgbGamut(initial)) return initial;
+  return linearAt(lightness, maxSrgbChroma(lightness, hueDegrees, chroma), hueDirection(hueDegrees), alpha);
 };
 
 export const oklchToSrgb = (parsed: ParsedOklch): RgbColor => {
@@ -493,12 +469,21 @@ const outlineColorForTheme = (rgb: RgbColor, editorBackgroundLuminance: number):
   return `rgba(${outlineRgb}, ${formatNumber(outlineStrength, 2)})`;
 };
 
-export const formatNormalizedOklch = ({ alpha, chroma, hueDegrees, lightness }: ParsedOklch): string => {
-  const lightnessPart = `${formatNumber(lightness * 100, 2)}%`;
-  const chromaPart = formatNumber(chroma, 4);
-  const huePart = formatNumber(hueDegrees, 2);
-  const alphaPart = alpha < 1 ? ` / ${formatNumber(alpha * 100, 2)}%` : '';
-  return `oklch(${lightnessPart} ${chromaPart} ${huePart}${alphaPart})`;
+// Keep common output short. Add precision only when rounding would change
+// a displayed channel or move an in-gamut color outside the boundary.
+export const formatNormalizedOklch = (color: ParsedOklch): string => {
+  const { alpha, chroma, hueDegrees, lightness } = color;
+  const render = (digits: number) => {
+    const opacity = alpha < 1 ? ` / ${formatNumber(alpha * 100, digits)}%` : '';
+    return `oklch(${formatNumber(lightness * 100, digits)}% ${formatNumber(chroma, Math.max(4, digits))} ${formatNumber(hueDegrees, digits)}${opacity})`;
+  };
+  const short = render(2);
+  const rounded = parseOklch(short)!;
+  if (rounded.lightness === lightness && rounded.chroma === chroma &&
+      rounded.hueDegrees === hueDegrees && rounded.alpha === alpha) return short;
+  if (isOklchInSrgbGamut(rounded) === isOklchInSrgbGamut(color)
+      && rgbToHex(oklchToSrgb(rounded)) === rgbToHex(oklchToSrgb(color))) return short;
+  return render(10);
 };
 
 export const formatRgbCss = ({ alpha, blue, green, red }: RgbColor): string => {

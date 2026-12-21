@@ -4,7 +4,7 @@ import { resolveSwatch, type ResolvedSwatch } from './color';
 import { CONFIG_NAMESPACE, getConfig, type ExtensionConfig } from './config';
 import { buildColorPresentationEntries, detectDocumentColors } from './picker';
 import { buildDecorationRenderOptions } from './render';
-import { scanOklchFunctions } from './scanner';
+import { visitOklchFunctions } from './scanner';
 import { shouldUseCustomDecorations } from './strategy';
 import { provideOklchHover, registerOklchEditor } from './oklchEditor';
 
@@ -288,32 +288,22 @@ class OklchDecorationController implements vscode.Disposable {
   private collectMatches(editor: vscode.TextEditor, scanRanges: vscode.Range[]): ResolvedRangeMatch[] {
     const document = editor.document;
     const matches: ResolvedRangeMatch[] = [];
-    let remainingMatches = this.#config.maxVisibleMatches;
-
-    for (const range of scanRanges) {
-      if (remainingMatches <= 0) {
-        break;
-      }
-
-      const text = document.getText(range);
-      const baseOffset = document.offsetAt(range.start);
-      for (const candidate of scanOklchFunctions(text, baseOffset, remainingMatches)) {
-        const swatch = this.resolveLiteral(candidate.raw);
-        if (!swatch) {
-          continue;
-        }
-
+    const limit = this.#config.maxVisibleMatches;
+    const collect = (source: string, start: number, end: number) => {
+      const swatch = this.resolveLiteral(source);
+      if (swatch) {
         matches.push({
-          range: new vscode.Range(document.positionAt(candidate.start), document.positionAt(candidate.end)),
-          source: candidate.raw,
+          range: new vscode.Range(document.positionAt(start), document.positionAt(end)),
+          source,
           swatch,
         });
-        remainingMatches -= 1;
-
-        if (remainingMatches <= 0) {
-          break;
-        }
       }
+      return matches.length < limit;
+    };
+
+    for (const range of scanRanges) {
+      visitOklchFunctions(document.getText(range), document.offsetAt(range.start), collect);
+      if (matches.length >= limit) { break; }
     }
 
     return matches;
@@ -405,6 +395,8 @@ class OklchDecorationController implements vscode.Disposable {
       if (current) {
         current.push(decoration);
       } else {
+        // Literal and decoration caches have independent lifetimes.
+        this.getDecorationEntry(match.swatch);
         groupedDecorations.set(match.swatch.hex, [decoration]);
       }
     }
@@ -440,10 +432,6 @@ class OklchDecorationController implements vscode.Disposable {
     }
 
     const resolved = resolveSwatch(source);
-    if (resolved) {
-      this.getDecorationEntry(resolved);
-    }
-
     this.#literalCache.set(source, resolved);
     return resolved;
   }

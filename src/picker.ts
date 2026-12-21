@@ -10,7 +10,7 @@ import {
   type ParsedOklch,
   type RgbColor,
 } from './color';
-import { scanOklchFunctions } from './scanner';
+import { scanOklchFunctions, visitOklchFunctions } from './scanner';
 
 export interface ColorPresentationEntry {
   label: string;
@@ -36,25 +36,17 @@ export const detectDocumentColors = (text: string, maxMatches = Number.POSITIVE_
   const matches: DetectedDocumentColor[] = [];
   const literals = new Map<string, { parsed: ParsedOklch; rgb: RgbColor } | null>();
 
-  for (const candidate of scanOklchFunctions(text, 0, maxMatches)) {
-    let resolved = literals.get(candidate.raw);
+  if (maxMatches <= 0) return matches;
+  visitOklchFunctions(text, 0, (source, start, end) => {
+    let resolved = literals.get(source);
     if (resolved === undefined) {
-      const parsed = parseOklch(candidate.raw);
+      const parsed = parseOklch(source);
       resolved = parsed ? { parsed, rgb: oklchToSrgb(parsed) } : null;
-      if (literals.size < 1024) { literals.set(candidate.raw, resolved); }
+      if (literals.size < 1024) literals.set(source, resolved);
     }
-    if (!resolved) {
-      continue;
-    }
-
-    matches.push({
-      end: candidate.end,
-      parsed: resolved.parsed,
-      rgb: resolved.rgb,
-      source: candidate.raw,
-      start: candidate.start,
-    });
-  }
+    if (resolved) matches.push({ end, parsed: resolved.parsed, rgb: resolved.rgb, source, start });
+    return matches.length < maxMatches;
+  });
 
   return matches;
 };
@@ -132,17 +124,25 @@ export const buildOklchEdit = (source: string, next: ParsedOklch): string => {
   if (!original) {
     return formatNormalizedOklch(next);
   }
-  if (Object.keys(next).every((key) => next[key as keyof ParsedOklch] === original[key as keyof ParsedOklch])) {
-    return source;
+  const keys = ['lightness', 'chroma', 'hueDegrees', 'alpha'] as const;
+  const open = source.indexOf('(') + 1;
+  const close = source.lastIndexOf(')');
+  let index = 0;
+  let body = source.slice(open, close).replace(/[^\s/]+/g, token => {
+    const key = keys[index++]!;
+    if (next[key] === original[key]) return token;
+    const unit = token.match(/(?:%|deg|grad|rad|turn)$/i)?.[0] ?? '';
+    let value = next[key];
+    if (key === 'hueDegrees') {
+      if (/turn/i.test(unit)) value /= 360;
+      if (/grad/i.test(unit)) value /= 0.9;
+      if (/^rad$/i.test(unit)) value *= Math.PI / 180;
+    } else if (unit === '%') value *= key === 'chroma' ? 250 : 100;
+    return String(Number(value.toPrecision(12))) + unit;
+  });
+  if (next.alpha !== original.alpha) {
+    if (next.alpha === 1) body = body.replace(/\s*\/[^/]*$/, '');
+    else if (index === 3) body = body.trimEnd() + ` / ${Number((next.alpha * 100).toPrecision(12))}%`;
   }
-  const body = source.slice(source.indexOf('(') + 1, source.lastIndexOf(')'));
-  const [channels = '', alphaToken] = body.split('/');
-  const tokens = channels.trim().split(/\s+/);
-  const formatted = formatNormalizedOklch(next);
-  const [newChannels = '', newAlpha] = formatted.slice(6, -1).split('/');
-  const fresh = newChannels.trim().split(/\s+/);
-  const keys = ['lightness', 'chroma', 'hueDegrees'] as const;
-  const result = keys.map((key, index) => next[key] === original[key] ? tokens[index] : fresh[index]).join(' ');
-  const alpha = next.alpha === original.alpha ? alphaToken?.trim() : newAlpha?.trim();
-  return `oklch(${result}${alpha === undefined ? '' : ` / ${alpha}`})`;
+  return source.slice(0, open) + body + source.slice(close);
 };

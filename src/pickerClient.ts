@@ -160,8 +160,8 @@ plane.addEventListener('pointerup', () => { dragPointer = undefined; });
 plane.addEventListener('pointercancel', () => { dragPointer = undefined; });
 element('fit').addEventListener('click', () => {
   if (!color) { return; }
-  // Round down so four-decimal CSS output stays inside the boundary.
-  color = { ...color, chroma: Math.floor(maxSrgbChroma(color.lightness, color.hueDegrees) * 10000) / 10000 };
+  // Stay inside the boundary even when the blue ray crosses it twice.
+  color = { ...color, chroma: maxSrgbChroma(color.lightness, color.hueDegrees, color.chroma) };
   setControls(); schedule();
 });
 element('reset').addEventListener('click', () => {

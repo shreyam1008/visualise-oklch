@@ -24,3 +24,4 @@ index.html
 PUBLISHING.md
 bun.lock
 CHANGELOG.md
+.artifacts/**

@@ -5,3 +5,4 @@ out
 site-dist
 .vscode-test
 *.vsix
+.artifacts/

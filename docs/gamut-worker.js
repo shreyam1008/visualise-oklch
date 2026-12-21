@@ -1,4 +1,4 @@
-import { maxSrgbChroma, oklchToSrgb } from './color-tools.js';
+import { maxSrgbChroma, oklchToSrgb, isOklchInSrgbGamut } from './color-tools.js';
 
 // Rasterization never blocks pointer handling or the linked format fields.
 self.onmessage = ({ data: { key, hue, scale, width, height } }) => {
@@ -12,7 +12,8 @@ self.onmessage = ({ data: { key, hue, scale, width, height } }) => {
       const offset = (y * width + x) * 4;
       const chroma = x / (width - 1) * scale;
       const stripe = (x + y) % 12 < 3;
-      const rgb = chroma <= limit ? oklchToSrgb({ lightness, chroma, hueDegrees: hue, alpha: 1 }) : null;
+      const color = { lightness, chroma, hueDegrees: hue, alpha: 1 };
+      const rgb = chroma <= limit && isOklchInSrgbGamut(color) ? oklchToSrgb(color) : null;
       pixels[offset] = rgb ? rgb.red * 255 : stripe ? 47 : 19;
       pixels[offset + 1] = rgb ? rgb.green * 255 : stripe ? 58 : 27;
       pixels[offset + 2] = rgb ? rgb.blue * 255 : stripe ? 76 : 42;

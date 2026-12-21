@@ -34,3 +34,20 @@ describe('scanOklchFunctions', () => {
     expect(matches[0]?.raw).toBe('oklch(100% 0 0)');
   });
 });
+
+test('keeps UTF-16 offsets when earlier Unicode changes length under case folding', () => {
+  const prefix = '/* İ i̇ 😀 */ ';
+  const value = 'OkLCh(60% 0.1 45)';
+  expect(scanOklchFunctions(prefix + value, 11)).toEqual([{
+    raw: value, start: prefix.length + 11, end: prefix.length + value.length + 11,
+  }]);
+});
+
+test('recovers from many unfinished calls and preserves nested, balanced spans', () => {
+  const first = 'oklch(from oklch(60% .2 100) l c h / var(--a))';
+  const second = 'OKLCH(10% 0 0)';
+  const text = 'oklch('.repeat(1500) + first + ' broken( ' + second;
+  expect(scanOklchFunctions(text).map(({ raw }) => raw)).toEqual([first, second]);
+  expect(scanOklchFunctions(text, 0, 1).map(({ raw }) => raw)).toEqual([first]);
+  expect(scanOklchFunctions(text, 0, 0)).toEqual([]);
+});

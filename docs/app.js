@@ -481,7 +481,7 @@ function renderGamutMap(color) {
     pendingRaster = { key, hue: color.hueDegrees, scale: gamutScale, width: gamutCanvas.width, height: gamutCanvas.height };
     sendRaster();
   }
-  const boundaryC = colorTools.maxSrgbChroma(color.lightness, color.hueDegrees);
+  const boundaryC = colorTools.maxSrgbChroma(color.lightness, color.hueDegrees, color.chroma);
   const x = Math.min(1, color.chroma / gamutScale) * 256, y = (1 - color.lightness) * 176;
   const fallbackX = Math.min(color.chroma, boundaryC) / gamutScale * 256;
   for (const [selector, position] of [['[data-map-marker]', x], ['[data-map-fallback]', fallbackX]]) {
@@ -518,7 +518,7 @@ gamutMap.addEventListener('keydown', (event) => {
   customColorChanged();
 });
 document.querySelector('[data-fit-gamut]').addEventListener('click', () => {
-  state.chroma = Math.min(state.chroma, colorTools.maxSrgbChroma(state.lightness / 100, state.hue)); customColorChanged();
+  state.chroma = Math.min(state.chroma, colorTools.maxSrgbChroma(state.lightness / 100, state.hue, state.chroma)); customColorChanged();
 });
 const rgbChart = document.querySelector('.rgb-chart');
 let chartRect;

@@ -4,72 +4,61 @@ export interface OklchCandidate {
   start: number;
 }
 
-const FUNCTION_NAME = 'oklch(';
-
-const isIdentifierCharacter = (characterCode: number): boolean => (
-  (characterCode >= 48 && characterCode <= 57)
-  || (characterCode >= 65 && characterCode <= 90)
-  || (characterCode >= 97 && characterCode <= 122)
-  || characterCode === 45
-  || characterCode === 95
-);
-
-const findClosingParenthesis = (text: string, openingIndex: number): number => {
-  let depth = 0;
-
-  for (let index = openingIndex; index < text.length; index += 1) {
-    const character = text[index];
-    if (character === '(') {
-      depth += 1;
-      continue;
-    }
-
-    if (character === ')') {
+const findEnd = (text: string, start: number): number => {
+  let depth = 1;
+  for (let index = start; index < text.length; index += 1) {
+    if (text[index] === '(') { depth += 1; }
+    if (text[index] === ')') {
       depth -= 1;
-      if (depth === 0) {
-        return index;
-      }
+      if (depth === 0) { return index + 1; }
     }
   }
-
   return -1;
 };
 
+// Only needed after an unclosed function. Pair the rest of the parentheses
+// once, so thousands of incomplete calls cannot each rescan the entire suffix.
+const recoverEnds = (text: string, start: number): Map<number, number> => {
+  const ends = new Map<number, number>();
+  const stack: number[] = [];
+  for (let index = text.length - 1; index >= start; index -= 1) {
+    if (text[index] === ')') { stack.push(index + 1); }
+    if (text[index] === '(' && stack.length > 0) {
+      ends.set(index + 1, stack.pop()!);
+    }
+  }
+  return ends;
+};
+
+export const visitOklchFunctions = (
+  text: string,
+  baseOffset: number,
+  visit: (raw: string, start: number, end: number) => boolean | void,
+): void => {
+  // Match the original UTF-16 string. Lowercasing can shift offsets (e.g. İ).
+  const opening = /(?<![\w-])oklch\(/gi;
+  let ends: Map<number, number> | undefined;
+  while (opening.test(text)) {
+    const body = opening.lastIndex;
+    const start = body - 6;
+    const end = ends ? ends.get(body) : findEnd(text, body);
+    if (end === -1) {
+      ends = recoverEnds(text, body);
+      continue;
+    }
+    if (end === undefined) { continue; }
+    if (visit(text.slice(start, end), baseOffset + start, baseOffset + end) === false) { return; }
+    opening.lastIndex = end;
+  }
+};
+
 export const scanOklchFunctions = (text: string, baseOffset = 0, maxMatches = Number.POSITIVE_INFINITY): OklchCandidate[] => {
-  if (maxMatches <= 0 || text.length === 0) {
-    return [];
-  }
-
-  const lowerCaseText = text.toLowerCase();
   const matches: OklchCandidate[] = [];
-  let searchIndex = 0;
-
-  while (searchIndex < lowerCaseText.length && matches.length < maxMatches) {
-    const matchIndex = lowerCaseText.indexOf(FUNCTION_NAME, searchIndex);
-    if (matchIndex === -1) {
-      break;
-    }
-
-    if (matchIndex > 0 && isIdentifierCharacter(lowerCaseText.codePointAt(matchIndex - 1) ?? 0)) {
-      searchIndex = matchIndex + FUNCTION_NAME.length;
-      continue;
-    }
-
-    const openingIndex = matchIndex + FUNCTION_NAME.length - 1;
-    const closingIndex = findClosingParenthesis(text, openingIndex);
-    if (closingIndex === -1) {
-      searchIndex = matchIndex + FUNCTION_NAME.length;
-      continue;
-    }
-
-    matches.push({
-      end: baseOffset + closingIndex + 1,
-      raw: text.slice(matchIndex, closingIndex + 1),
-      start: baseOffset + matchIndex,
+  if (maxMatches > 0) {
+    visitOklchFunctions(text, baseOffset, (raw, start, end) => {
+      matches.push({ end, raw, start });
+      return matches.length < maxMatches;
     });
-
-    searchIndex = closingIndex + 1;
   }
-
   return matches;
 };
