@@ -669,3 +669,31 @@ screenshotsDialog.addEventListener('click', (event) => {
   if (event.target === screenshotsDialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) screenshotsDialog.close();
 });
 screenshotsDialog.addEventListener('close', () => screenshotsTrigger.focus({ preventScroll: true }));
+
+// Keep browser-assisted conversions local. Never read the clipboard or change the editor.
+async function registerColorTool() {
+  const manager = window.toolManager?.registerTool ? window.toolManager : document.modelContext;
+  if (!manager?.registerTool) return;
+  const name = 'convert_css_color';
+  const properties = {
+    title: 'Convert a CSS color',
+    description: 'Convert one numeric CSS color to OKLCH, Oklab, HEX, RGB, HSL and HWB. Reports when the RGB fallback needs gamut mapping.',
+    inputSchema: {
+      type: 'object', required: ['color'], additionalProperties: false,
+      properties: { color: { type: 'string', maxLength: 256, description: 'One CSS color, e.g. #ff6347 or oklch(70% 0.2 140)' } },
+    },
+    annotations: { readOnlyHint: true },
+  };
+  const execute = async ({ color }) => {
+    const value = typeof color === 'string' && color.length <= 256 && colorTools.parseColorInput(color);
+    if (!value || !Object.values(value).every(Number.isFinite) || value.chroma > 1) {
+      throw new Error('Use a numeric CSS color with OKLCH chroma up to 1.');
+    }
+    const result = { ...colorTools.colorFormats(value), inSrgb: colorTools.isOklchInSrgbGamut(value) };
+    return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+  };
+  await manager.registerTool(manager === window.toolManager
+    ? { name, naturalLanguageProperties: properties, execute }
+    : { name, ...properties, execute });
+}
+registerColorTool().catch(error => console.warn('Browser color tool unavailable', error));

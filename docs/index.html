@@ -3,17 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Visualise OKLCH — Color Converter &amp; VS Code Extension</title>
+    <title>OKLCH Color Converter &amp; VS Code Extension | Visualise OKLCH</title>
     <meta name="application-name" content="Visualise OKLCH" />
     <meta
       name="description"
       content="Convert OKLCH, HEX and RGB with a live hue wheel. Edit palettes in VS Code with Visualise OKLCH 3.0.1, a 93 KB download that’s 91% smaller than 2.1.1."
     />
-    <meta
-      name="keywords"
-      content="OKLCH, OKLCH color picker, OKLCH vs HSL, VS Code extension, Cursor extension, Windsurf extension, Open VSX, CSS color tool, Tailwind OKLCH"
-    />
-    <meta name="author" content="shreyam1008" />
+    <meta name="author" content="Shreyam Adhikari" />
     <meta name="google-site-verification" content="nsLMV5dqPB3vxpuq7DPX9iBtRAikKDpxEUJNvMnriTk" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta name="theme-color" content="#07111e" />
@@ -23,10 +19,10 @@
     <link rel="manifest" href="./site.webmanifest" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Visualise OKLCH" />
-    <meta property="og:title" content="Visualise OKLCH — Color Converter &amp; VS Code Extension" />
+    <meta property="og:title" content="OKLCH Color Converter &amp; VS Code Extension | Visualise OKLCH" />
     <meta
       property="og:description"
-      content="One color, six linked formats. Convert OKLCH, HEX, RGB, HSL, HWB and Oklab, and explore how lightness affects the RGB channels."
+      content="Convert OKLCH to HEX, RGB, HSL, HWB or Oklab. Preview swatches and edit a whole palette with the free VS Code extension."
     />
     <meta property="og:url" content="https://visualise-oklch.shreyam1008.com.np/" />
     <meta property="og:image" content="https://visualise-oklch.shreyam1008.com.np/og.png" />
@@ -35,7 +31,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Visualise OKLCH color tools with code and red and cyan swatches" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Visualise OKLCH — Color Converter &amp; VS Code Extension" />
+    <meta name="twitter:title" content="OKLCH Color Converter &amp; VS Code Extension | Visualise OKLCH" />
     <meta
       name="twitter:description"
       content="Convert six CSS color formats and see smooth OKLCH lightness become nonlinear RGB values. Includes the Visualise OKLCH VS Code extension."
@@ -44,7 +40,10 @@
     <meta name="twitter:image:alt" content="Visualise OKLCH color tools with code and red and cyan swatches" />
     <link rel="preload" as="font" type="font/woff2" href="./fonts/sora-latin-800.woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css?v=3.3" />
-    <link rel="alternate" type="text/plain" title="Machine-readable site guide" href="./llms.txt" />
+    <link rel="alternate" type="text/markdown" href="./llms.txt" />
+    <link rel="api-catalog" href="./.well-known/api-catalog" />
+    <link rel="ai-catalog" href="./.well-known/ai-catalog.json" />
+    <link rel="help" href="./extension/" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -63,6 +62,11 @@
         "name": "Visualise OKLCH",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cross-platform",
+        "identifier": "shreyam1008.visualise-oklch",
+        "isAccessibleForFree": true,
+        "screenshot": "https://visualise-oklch.shreyam1008.com.np/images/oklch-picker.png",
+        "softwareHelp": {"@type": "CreativeWork", "url": "https://visualise-oklch.shreyam1008.com.np/extension/"},
+        "installUrl": "https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch",
         "softwareVersion": "3.0.1",
         "author": {
           "@type": "Person",
@@ -95,7 +99,7 @@
           "@type": ["WebPage", "LearningResource"],
           "@id": "https://visualise-oklch.shreyam1008.com.np/#page",
           "url": "https://visualise-oklch.shreyam1008.com.np/",
-          "name": "Visualise OKLCH — Color Converter & VS Code Extension",
+          "name": "OKLCH Color Converter & VS Code Extension | Visualise OKLCH",
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "learningResourceType": "Interactive tutorial",
@@ -180,7 +184,7 @@
       <noscript><p>Enable JavaScript to convert colors, or <a href="#install">get the extension</a>.</p></noscript>
       <section id="playground" class="section playground" aria-labelledby="converter">
         <div class="workspace-title">
-          <h2 id="converter">Color converter</h2>
+          <h2 id="converter">OKLCH color converter</h2>
           <button data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 7a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg> Share color</button>
         </div>
         <div class="playground-grid">
@@ -355,7 +359,7 @@
           </div>
           <p class="benchmark">The 3.0.1 download is <strong>91% smaller</strong> than 2.1.1. Editing one color and rechecking the palette took <strong>under half the time</strong> in our <a href="https://github.com/shreyam1008/visualise-oklch/blob/main/docs/performance.md#published-vsix-comparison">1,002-color test</a>.</p>
           <p class="examples"><a href="./picker-demo.html">Try the picker</a> · <a href="./examples/palette.json" download>Download the sample palette</a></p>
-          <p class="version"><a href="https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1">v3.0.1 release</a> · VS Code 1.96+</p>
+          <p class="version"><a href="https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1">v3.0.1 release</a> · VS Code 1.96+ · <a href="./extension/">How to install and edit colors</a></p>
         </div>
         <button class="picker-preview" type="button" data-open-screenshots aria-haspopup="dialog" aria-controls="extension-screenshots">
           <img src="./images/oklch-picker.png" width="1440" height="864" loading="lazy" decoding="async" alt="Orchid to cyan in the VS Code picker" />
@@ -389,11 +393,11 @@
     <footer class="footer">
       <span>&copy; <span data-current-year></span> <a href="https://shreyam1008.com.np">Shreyam Adhikari</a></span>
       <span>Original idea credit: <a href="https://github.com/SwiftlyDaniel/oklch-color-visualiser">SwiftlyDaniel</a></span>
-      <a id="engine" href="./performance.md">Performance</a>
+      <a id="engine" href="https://github.com/shreyam1008/visualise-oklch/blob/main/docs/performance.md">Performance</a>
       <a id="ship" href="https://github.com/shreyam1008/visualise-oklch/releases">Releases</a>
-      <a href="https://shreyam1008.com.np/projects/#distribution-visualise-oklch">Install channels</a>
+      <a href="./extension/">Extension guide</a>
     </footer>
 
-    <script data-cfasync="false" src="./app.min.js?v=3.1" type="module"></script>
+    <script data-cfasync="false" src="./app.min.js?v=3.2" type="module"></script>
   </body>
 </html>

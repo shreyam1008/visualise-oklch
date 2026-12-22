@@ -1,0 +1,12 @@
+/.well-known/api-catalog
+  Content-Type: application/linkset+json
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
+/.well-known/agent-skills/visualise-oklch/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+  Link: </>; rel="canonical"
+/extension/guide.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </extension/>; rel="canonical"

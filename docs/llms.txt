@@ -6,7 +6,9 @@
 - [Website](https://visualise-oklch.shreyam1008.com.np/): Public static explanations; interactive controls require JavaScript.
 - [Color picker and conversion](https://visualise-oklch.shreyam1008.com.np/#playground): OKLCH hue wheel, lightness/chroma map, sRGB and Display P3 boundaries, six linked numeric CSS formats, alpha-aware contrast against a selected background, links to colors, and 11-step scales for CSS and Tailwind v4.
 - [Lightness experiment](https://visualise-oklch.shreyam1008.com.np/#lightness-lab): The same selected color; vary L while holding C and H fixed, and inspect the resulting sRGB channel curves.
-- [Practical extension tutorial](https://visualise-oklch.shreyam1008.com.np/#install): Install and use the independent OKLCH editor in VS Code-compatible editors.
+- [Install Visualise OKLCH](https://visualise-oklch.shreyam1008.com.np/extension/): VS Code Marketplace, Open VSX, offline VSIX and a two-color CSS example. The extension ID is `shreyam1008.visualise-oklch`.
+- [Extension metadata](https://visualise-oklch.shreyam1008.com.np/extension.json): Public release version, install links and VSIX URL as JSON.
+- [Sample palette](https://visualise-oklch.shreyam1008.com.np/examples/palette.json): 24 named OKLCH literals as JSON. See the [OpenAPI description](https://visualise-oklch.shreyam1008.com.np/openapi.json).
 
 ## Source and distribution
 - [Source and license](https://github.com/shreyam1008/visualise-oklch): Apache-2.0 source and tests.

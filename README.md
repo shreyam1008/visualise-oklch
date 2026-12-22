@@ -10,6 +10,8 @@ See `oklch()` colors beside your code in VS Code. Turn orchid purple into lagoon
 
 ## Install or update
 
+[Follow the illustrated setup guide](https://visualise-oklch.shreyam1008.com.np/extension/) for VS Code, VSCodium and offline VSIX installation.
+
 In VS Code, open **Extensions**, search for `@id:shreyam1008.visualise-oklch` and choose **Install** or **Update**. If you already have the extension, your settings carry over.
 
 For offline installation, download the `.vsix` from [GitHub Releases](https://github.com/shreyam1008/visualise-oklch/releases). Run **Extensions: Install from VSIX…** in the Command Palette and select the file. VS Code [disables automatic updates](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix) by default for extensions installed this way. You can enable **Auto Update** on the extension page.
