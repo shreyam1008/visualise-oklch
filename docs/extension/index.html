@@ -53,6 +53,7 @@
         "about": {"@id": "https://visualise-oklch.shreyam1008.com.np/#extension", "name": "Visualise OKLCH"}
       }
     </script>
+    <script data-cfasync="false" type="module" src="/extension/try-hue.js?v=2"></script>
   </head>
   <body>
     <div class="living-glow" aria-hidden="true"><div class="atmosphere"></div></div>
@@ -82,7 +83,7 @@
         <p>Drag the hue to 205°. Watch both values change together. The pale swatch keeps its 80% opacity.</p>
         <div class="demo">
           <div class="swatches" aria-hidden="true"><i id="orchid"></i><i id="tint"></i></div>
-          <label for="hue">Hue <input type="range" min="0" max="360" value="320" id="hue" /><output id="degrees" for="hue">320°</output></label>
+          <label for="hue">Hue <input type="range" min="0" max="360" value="320" id="hue" disabled /><output id="degrees" for="hue">320°</output></label>
           <pre><code id="example">:root {
   --orchid: oklch(73% 0.21 320);
   --tint: oklch(90% 0.04 320 / 80%);
@@ -105,6 +106,5 @@
         <p><a href="/?color=oklch(73%25%200.21%20320)#playground">Open orchid in the converter</a> · <a href="/picker-demo.html">Try the picker</a> · <a href="/examples/palette.json" download>Sample palette</a></p>
       </article>
     </main>
-    <script data-cfasync="false" type="module" src="./try-hue.js"></script>
   </body>
 </html>

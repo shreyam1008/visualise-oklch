@@ -2,7 +2,7 @@ import { maxSrgbChroma } from './color';
 import { paintPlane } from './plane';
 
 export * from './siteColor';
-export { rgbToHex, relativeLuminanceFor } from './color';
+export { rgbToHex } from './color';
 
 // The outline always marks the sRGB fallback. P3 changes the striped area.
 // Share pixel generation between the worker and browsers without module workers.

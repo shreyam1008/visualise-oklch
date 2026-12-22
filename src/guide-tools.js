@@ -1,14 +1,15 @@
 import {
   parseColorInput, colorFormats, isOklchInSrgbGamut, maxSrgbChroma,
-  oklchToSrgb, relativeLuminanceFor,
-} from './color-tools.js?v=4';
+  oklchToSrgb,
+} from './siteColor';
+import { relativeLuminanceFor } from './color';
 
 // Accept a small, explicit subset of CSS. A partial export could drop a token.
 export function convertBatch(source) {
   if (source.length > 32000) throw new Error('Paste at most 32,000 characters.');
   const block = /^\s*:root\s*\{([^{}]*)\}\s*$/i.exec(source);
   const entries = (block?.[1] ?? source).split(/[;\n]/).map(s => s.trim()).filter(Boolean);
-  if (!entries.length || entries.length > 100) throw new Error('Enter 1 to 100 OKLCH values.');
+  if (entries.length === 0 || entries.length > 100) throw new Error('Enter 1 to 100 OKLCH values.');
   const rows = entries.map((line, index) => {
     const match = /^(?:(--[\w-]+)\s*:\s*)?(oklch\([^()]*\))$/i.exec(line);
     const value = match && parseColorInput(match[2]);
@@ -80,5 +81,5 @@ export function passingText(shades, background, text) {
   if (contrast(background, text) >= 4.5) return;
   const distance = shade => Math.abs(shade.step - text.step);
   return shades.filter(shade => contrast(background, shade) >= 4.5)
-    .sort((a, b) => distance(a) - distance(b))[0];
+    .toSorted((a, b) => distance(a) - distance(b))[0];
 }

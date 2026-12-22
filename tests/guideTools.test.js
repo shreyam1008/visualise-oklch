@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { brandScale, contrast, convertBatch, paletteCSS, passingText, steps } from '../docs/guide-tools.js';
-import { parseColorInput } from '../docs/color-tools.js';
+import { brandScale, contrast, convertBatch, paletteCSS, passingText, steps } from '../src/guide-tools.js';
+import { parseColorInput } from '../src/siteColor';
 
 test('batch export preserves custom property spelling, order, block and alpha', () => {
   const { rows, output } = convertBatch(`:root {

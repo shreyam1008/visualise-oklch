@@ -10,6 +10,7 @@ function update() {
   document.querySelector('#copy-example').textContent = 'Copy CSS';
 }
 slider.addEventListener('input', update);
+slider.disabled = false;
 document.querySelector('#reset-hue').addEventListener('click', () => { slider.value = '320'; update(); });
 document.querySelector('#copy-example').addEventListener('click', async event => {
   const button = event.currentTarget;
