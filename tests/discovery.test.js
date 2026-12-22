@@ -52,3 +52,17 @@ test('HTML stays the default, and only the requested page can serve Markdown', a
   expect(await (await request('/missing', 'text/markdown')).text()).toBe('/missing');
   expect(await (await request('/', 'text/markdown', 'POST')).text()).toBe('/');
 });
+
+test('advertised discovery resources identify the color skill and the API description', () => {
+  const { entries } = JSON.parse(read('.well-known/ai-catalog.json'));
+  for (const entry of entries) {
+    const url = new URL(entry.url);
+    expect(url.origin).toBe(origin);
+    if (url.pathname.endsWith('/SKILL.md')) {
+      expect(entry.type).toBe('text/markdown; profile="urn:air:agent-skills"');
+      expect(read(url.pathname.slice(1))).toContain('convert_css_color');
+    } else {
+      expect(Object.keys(JSON.parse(read(url.pathname.slice(1))).paths)).toContain('/extension.json');
+    }
+  }
+});

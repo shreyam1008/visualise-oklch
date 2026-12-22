@@ -3,7 +3,7 @@
 /.well-known/ai-catalog.json
   Content-Type: application/ai-catalog+json
 /.well-known/agent-skills/visualise-oklch/SKILL.md
-  Content-Type: text/markdown; charset=utf-8
+  Content-Type: text/markdown; profile="urn:air:agent-skills"; charset=utf-8
 /llms.txt
   Content-Type: text/markdown; charset=utf-8
   Link: <https://visualise-oklch.shreyam1008.com.np/>; rel="canonical"
