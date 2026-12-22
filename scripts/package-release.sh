@@ -15,6 +15,12 @@ SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
 export SOURCE_DATE_EPOCH
 bunx @vscode/vsce package --no-dependencies --githubBranch "v$version" --out "$asset"
 
+# Bun can inline a build-host path for __dirname in a CommonJS bundle.
+# Refuse to ship a picker which can only load on the machine that built it.
+if grep -Fq -- "$(pwd -P)/" dist/extension.js dist/picker.js; then
+  echo "A production bundle contains the checkout path" >&2
+  exit 1
+fi
 bun run check:size "$asset"
 unzip -tq "$asset"
 unzip -p "$asset" extension/package.json | jq -e --arg version "$version" '

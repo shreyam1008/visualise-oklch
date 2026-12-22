@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.0.1
+
+- Load the picker template from the installed extension. The 3.0.0 package looked for it in the build directory, so the custom picker could fail to open on other computers.
+
 ## 3.0.0
 
 Requires VS Code 1.96 or later. Existing settings and commands carry over from 2.1.1.

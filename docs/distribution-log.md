@@ -1,24 +1,20 @@
 # Visualise OKLCH distribution log
 
-## Version 3.0.0 release candidate · 21 December 2026
+## Version 3.0.1 release candidate · 22 December 2026
 
-The repository contains a 3.0.0 candidate. The last confirmed public release is [v2.1.1](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1). The download link in the candidate website points to that release. The public records in [product.json](../product.json) track published versions separately from the local package.
+The downloaded GitHub 3.0.0 VSIX failed the editor check because Bun inlined the checkout path for the picker HTML. Version 3.0.1 uses the VS Code extension install directory and adds a packaging check for absolute build paths.
 
 | Channel | Version | Status |
 | --- | --- | --- |
-| Package | 3.0.0 | Release candidate |
-| GitHub Release | 2.1.1 | Live |
+| Package | 3.0.1 | Release candidate |
+| GitHub Release | 3.0.0 | Superseded by picker fix |
 | Product website | 2.1.1 | Live |
-| Open VSX | 2.1.1 | Live |
+| Open VSX | 3.0.0 | Live, picker fix pending |
 | VS Code Marketplace | 2.1.1 | Live |
 
 ### Upgrade check · 22 December 2026
 
-The 3.0.0 VSIX includes the changelog and installation instructions and weighs 93,044 bytes. The package has no runtime dependencies. The [performance measurements](performance.md) cover the editor, picker and homepage.
-
-The upgrade test installed the public 2.1.1 VSIX after checking its GitHub digest, set all five preferences across user and workspace settings, then installed 3.0.0 into the same isolated profile. VS Code 1.96.0 and 1.151.1 both loaded the packaged extension, preserved those settings and passed the host checks including a single undo for a two-color conversion. The test does not simulate a store's automatic update service.
-
-All public channels still reported 2.1.1 on 22 December. The GitHub release workflow has Open VSX authentication. Marketplace needs a separate publisher upload. Use [the publishing steps](../PUBLISHING.md) to release the verified commit. Run `bun run verify:extension` after the GitHub asset and both store listings appear. Update each public record only when confirmed. The website can deploy separately, with `bun run verify` checking the combined release once all channels match.
+Version 3.0.1 weighs 93,081 bytes. The release checks use the public 2.1.1 VSIX and isolated VS Code 1.96.0 and 1.151.1 profiles with user and workspace settings. Verify the downloaded archive again before Marketplace upload. See the [publishing guide](../PUBLISHING.md) and [performance measurements](performance.md).
 
 ## Historical entries
 

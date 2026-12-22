@@ -4,7 +4,7 @@ See `oklch()` colors beside your code in VS Code. Turn orchid purple into lagoon
 
 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch) · [Open VSX](https://open-vsx.org/extension/shreyam1008/visualise-oklch) · [Download VSIX](https://github.com/shreyam1008/visualise-oklch/releases/latest) · [Browser converter](https://visualise-oklch.shreyam1008.com.np/)
 
-![The v3 picker changes orchid purple to cyan beside the original OKLCH palette in VS Code](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/v3.0.0/images/oklch-picker.png)
+![The v3 picker changes orchid purple to cyan beside the original OKLCH palette in VS Code](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/v3.0.1/images/oklch-picker.png)
 
 ## Install or update
 
@@ -80,7 +80,7 @@ bun install --frozen-lockfile
 bun run verify:local
 bun run build:site
 bun run package
-bun run check:size visualise-oklch-3.0.0.vsix
+bun run check:size visualise-oklch-3.0.1.vsix
 ```
 
 Choose **Extensions: Install from VSIX…** in a test profile and select the generated package. The package works in both VS Code and Open VSX-compatible editors.

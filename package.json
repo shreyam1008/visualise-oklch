@@ -2,7 +2,7 @@
   "name": "visualise-oklch",
   "displayName": "Visualise OKLCH",
   "description": "Preview OKLCH inline, use the native color picker or edit multiple colors together. Check contrast and gamut, then copy CSS or Tailwind v4 scales.",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "preview": false,
   "license": "Apache-2.0",
   "icon": "icon.png",

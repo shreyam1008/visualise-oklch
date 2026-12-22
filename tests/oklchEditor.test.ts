@@ -12,6 +12,7 @@ class Disposable {
   constructor(readonly dispose: () => void) {}
 }
 let invoke: (target?: { uri: string; version: number; offset: number; source: string }) => void;
+let installedPath: string;
 let convert: () => Promise<void>;
 let receive: (message: unknown) => Promise<void>;
 let source = '';
@@ -79,10 +80,21 @@ beforeEach(() => {
   source = '--brand: oklch(62% 0.35 260 / 80%);';
   document.version = 1; document.isClosed = false;
   editCount = 0; rejectEdit = false; messages.length = 0;
-  registerOklchEditor({ extensionUri: {} } as vscode.ExtensionContext);
+  installedPath = '';
+  registerOklchEditor({
+    extensionUri: {},
+    asAbsolutePath(path: string) {
+      installedPath = path;
+      return `${import.meta.dir}/../${path}`;
+    },
+  } as vscode.ExtensionContext);
   invoke();
 });
 const color = { lightness: 0.62, chroma: 0.2, hueDegrees: 260, alpha: 0.8 };
+
+test('resolves the picker template from the installed extension', () => {
+  expect(installedPath).toBe('media/picker.html');
+});
 
 test('apply makes one precise undoable edit and tracks its new range', async () => {
   await receive({ type: 'ready' });

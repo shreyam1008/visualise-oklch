@@ -60,7 +60,7 @@ export const registerOklchEditor = (context: vscode.ExtensionContext): vscode.Di
     let closed = false;
     const id = randomBytes(16).toString('hex');
     const scriptUri = currentPanel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'dist', 'picker.js'));
-    currentPanel.webview.html = pickerHtml(currentPanel.webview.cspSource, scriptUri.toString(), id);
+    currentPanel.webview.html = pickerHtml(context.asAbsolutePath('media/picker.html'), currentPanel.webview.cspSource, scriptUri.toString(), id);
     const listener = currentPanel.webview.onDidReceiveMessage(async (message: unknown) => {
       if (closed || !message || typeof message !== 'object') { return; }
       const data = message as { type?: string; color?: unknown };

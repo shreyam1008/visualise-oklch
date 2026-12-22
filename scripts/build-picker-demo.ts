@@ -51,7 +51,7 @@ window.acquireVsCodeApi = () => ({
   }
  }
 });`;
-const html = pickerHtml('', 'demo-client.js', 'site-demo')
+const html = pickerHtml(`${import.meta.dir}/../media/picker.html`, '', 'demo-client.js', 'site-demo')
  .replace('<title>OKLCH Color</title>', '<title>Visualise OKLCH custom picker — browser demo</title><meta name="robots" content="noindex"><meta name="description" content="Try the Visualise OKLCH editor in the browser. Compare gamut limits and contrast, edit colors and copy CSS or Tailwind v4 tokens.">')
  .replace('</style>', () => theme + '</style>')
  .replace('<body>', () => '<body>' + navigation)
