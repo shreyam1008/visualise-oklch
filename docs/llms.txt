@@ -15,7 +15,7 @@
 - [Releases and VSIX downloads](https://github.com/shreyam1008/visualise-oklch/releases)
 
 ## Interpretation
-The converter shows a [CSS snippet with an sRGB fallback](https://visualise-oklch.shreyam1008.com.np/#srgb-fallback) and the [CIELCH value](https://visualise-oklch.shreyam1008.com.np/#lch-and-oklch). The CIELCH D50 readout is read-only and converts the mapped sRGB fallback, not the original wide-gamut color. It is not a seventh editable converter input. The install section identifies the versions shown in the screenshot gallery. The [interactive picker demo](https://visualise-oklch.shreyam1008.com.np/picker-demo.html) previews the 3.0.0 candidate in memory without modifying a file.
+The converter shows a [CSS snippet with an sRGB fallback](https://visualise-oklch.shreyam1008.com.np/#srgb-fallback) and the [CIELCH value](https://visualise-oklch.shreyam1008.com.np/#lch-and-oklch). The CIELCH D50 readout is read-only and converts the mapped sRGB fallback, not the original wide-gamut color. It is not a seventh editable converter input. The install section identifies the versions shown in the screenshot gallery. The [interactive picker demo](https://visualise-oklch.shreyam1008.com.np/picker-demo.html) previews the 3.0.1 picker in memory without modifying a file.
 
 OKLCH and Oklab fields preserve authored wide-gamut values. HEX, RGB, HSL and HWB outputs use chroma-reduced sRGB where necessary and are rounded. The hue wheel uses labeled reference hues, not a plot of every displayable color. The graph samples are opaque. OKLCH lightness is not a contrast-ratio guarantee. The ambient glow is decoration, not a color-accuracy reference. Color conversion runs locally in the browser.
 

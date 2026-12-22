@@ -1,20 +1,20 @@
 # Visualise OKLCH distribution log
 
-## Version 3.0.1 release candidate · 22 December 2026
+## Version 3.0.1 · 22 December 2026
 
 The downloaded GitHub 3.0.0 VSIX failed the editor check because Bun inlined the checkout path for the picker HTML. Version 3.0.1 uses the VS Code extension install directory and adds a packaging check for absolute build paths.
 
 | Channel | Version | Status |
 | --- | --- | --- |
-| Package | 3.0.1 | Release candidate |
-| GitHub Release | 3.0.0 | Superseded by picker fix |
+| Package | 3.0.1 | Released |
+| GitHub Release | 3.0.1 | Live |
 | Product website | 2.1.1 | Live |
-| Open VSX | 3.0.0 | Live, picker fix pending |
+| Open VSX | 3.0.1 | Live, verified via latest API |
 | VS Code Marketplace | 2.1.1 | Live |
 
 ### Upgrade check · 22 December 2026
 
-Version 3.0.1 weighs 93,081 bytes. The release checks use the public 2.1.1 VSIX and isolated VS Code 1.96.0 and 1.151.1 profiles with user and workspace settings. Verify the downloaded archive again before Marketplace upload. See the [publishing guide](../PUBLISHING.md) and [performance measurements](performance.md).
+Version 3.0.1 weighs 93,081 bytes. The release checks use the public 2.1.1 VSIX and isolated VS Code 1.96.0 and 1.151.1 profiles with user and workspace settings. The [GitHub download](https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1) passed the installed upgrade checks on both versions. SHA-256 `ed99e53b6f9912b4fc99b8e595532124d4153f427b94cd87dd8871faf3db9072`. See the [publishing guide](../PUBLISHING.md) and [performance measurements](performance.md).
 
 ## Historical entries
 

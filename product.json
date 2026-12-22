@@ -27,15 +27,15 @@
     {
       "channel": "Git tag",
       "status": "live",
-      "url": "https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.0",
-      "version": "3.0.0",
+      "url": "https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1",
+      "version": "3.0.1",
       "verifiedAt": "2026-12-22"
     },
     {
       "channel": "Open VSX",
       "status": "live",
       "url": "https://open-vsx.org/extension/shreyam1008/visualise-oklch",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "verifiedAt": "2026-12-22"
     },
     {

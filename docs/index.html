@@ -43,7 +43,7 @@
     <meta name="twitter:image" content="https://visualise-oklch.shreyam1008.com.np/og.png" />
     <meta name="twitter:image:alt" content="Visualise OKLCH color tools with code and red and cyan swatches" />
     <link rel="preload" as="font" type="font/woff2" href="./fonts/sora-latin-800.woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=3.1" />
+    <link rel="stylesheet" href="./styles.css?v=3.2" />
     <link rel="alternate" type="text/plain" title="Machine-readable site guide" href="./llms.txt" />
     <script type="application/ld+json">
       {
@@ -71,7 +71,7 @@
         },
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://visualise-oklch.shreyam1008.com.np/",
-        "downloadUrl": "https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.0",
+        "downloadUrl": "https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1",
         "sameAs": [
           "https://github.com/shreyam1008/visualise-oklch",
           "https://open-vsx.org/extension/shreyam1008/visualise-oklch",
@@ -152,7 +152,7 @@
       <section class="hero" aria-labelledby="intro">
         <div class="hero-copy">
           <h1 id="intro">See <span>color</span><br />as you code.</h1>
-          <p>Preview OKLCH in your editor and convert between six CSS color formats.</p>
+          <p>Pick a swatch. Watch the CSS change. Take the same color into VS Code.</p>
           <div class="actions">
             <a class="button primary" href="#playground">Pick a color <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
             <a class="button" href="#install"><img src="./vscode.svg" width="26" height="26" alt="" /> Get the extension</a>
@@ -343,15 +343,21 @@
       </section>
 
       <section id="install" class="section">
-        <h2>Visualise OKLCH for VS Code</h2>
-        <p>Click a swatch for the built-in picker, or right-click a color and choose <strong>Edit Color in OKLCH</strong>.</p>
-        <div class="actions">
-          <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch">VS Code Marketplace</a>
-          <a class="button" href="https://open-vsx.org/extension/shreyam1008/visualise-oklch">Open VSX</a>
-          <a class="button" href="./picker-demo.html">Try the picker</a>
-          <button class="button" type="button" data-open-screenshots aria-haspopup="dialog" aria-controls="extension-screenshots">View screenshots</button>
+        <div>
+          <h2>Visualise OKLCH for VS Code</h2>
+          <p>Put a cursor in each color. Change the hue once and keep every tint, shade and opacity in place.</p>
+          <div class="actions">
+            <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch">Install in VS Code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+            <a class="button" href="https://open-vsx.org/extension/shreyam1008/visualise-oklch">Open VSX</a>
+            <a class="button" href="https://github.com/shreyam1008/visualise-oklch/releases/download/v3.0.1/visualise-oklch-3.0.1.vsix">Download VSIX</a>
+          </div>
+          <p class="examples"><a href="./picker-demo.html">Try the picker</a> · <a href="./examples/palette.json" download>Download the sample palette</a></p>
+          <p class="version"><a href="https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1">v3.0.1 release</a> · VS Code 1.96+</p>
         </div>
-        <p class="version">The demo previews the v3.0.1 release candidate. <a href="./examples/palette.json" download>Download the sample palette</a></p>
+        <button class="picker-preview" type="button" data-open-screenshots aria-haspopup="dialog" aria-controls="extension-screenshots">
+          <img src="./images/oklch-picker.png" width="1440" height="864" loading="lazy" decoding="async" alt="Orchid to cyan in the VS Code picker" />
+          <span>View screenshots <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span>
+        </button>
       </section>
     </main>
 
@@ -362,12 +368,12 @@
       </div>
       <div id="screenshots-track" role="region" aria-label="VS Code screenshots" aria-roledescription="carousel" tabindex="0">
         <figure>
-          <img src="./images/inline-colors.png" width="796" height="575" loading="lazy" decoding="async" alt="Inline OKLCH swatches with the native hover picker and Open OKLCH picker action" />
-          <figcaption><strong>Inline previews · v2.1.1</strong>Hover over a swatch to open VS Code’s native color picker.</figcaption>
-        </figure>
-        <figure aria-hidden="true">
           <img src="./images/oklch-picker.png" width="1440" height="864" loading="lazy" decoding="async" alt="Visualise OKLCH custom picker beside the JSON palette, with lightness, chroma, hue, alpha and gamut controls" />
           <figcaption><strong>OKLCH picker · v3.0.0</strong>Orchid to cyan in one drag. The file stays untouched until you apply.</figcaption>
+        </figure>
+        <figure aria-hidden="true">
+          <img src="./images/inline-colors.png" width="796" height="575" loading="lazy" decoding="async" alt="Inline OKLCH swatches with the native hover picker and Open OKLCH picker action" />
+          <figcaption><strong>Inline previews · v2.1.1</strong>Hover over a swatch to open VS Code’s native color picker.</figcaption>
         </figure>
       </div>
       <div class="screenshots-controls">

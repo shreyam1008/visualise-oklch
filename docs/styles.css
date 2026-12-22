@@ -357,7 +357,7 @@ svg:not(.rgb-chart, .gamut-map svg) {
 
 /* Lightness and RGB */
 .section:not(.playground) { margin-top: clamp(40px, 5vw, 76px); }
-.section > h2 + p, #install .version { margin: 10px 0 20px; color: var(--copy-dim); }
+.section h2 + p, #install .version { margin: 10px 0 20px; color: var(--copy-dim); }
 .lab-grid { padding: clamp(14px, 2vw, 30px); gap: 28px; }
 .experiment, .samples { min-width: 0; }
 .experiment label, .shared-color, .lightness-pair, .lightness-pair > span { display: flex; align-items: center; gap: 10px; }
@@ -389,7 +389,44 @@ svg:not(.rgb-chart, .gamut-map svg) {
 .ladder-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
 .ladder-swatch { display: grid; gap: 6px; color: var(--copy-dim); font-size: 13px; }
 .ladder-swatch span { height: 42px; border-radius: 6px; background: var(--swatch); }
-#install .version { font-size: 14px; margin-top: 18px; }
+#install {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+#install h2 + p { max-width: 45ch; font-size: clamp(16px, 1.4vw, 20px); }
+#install .button { font-size: 16px; padding-inline: 14px; }
+#install .examples { margin: 20px 0 0; }
+#install .version { font-size: 14px; margin: 12px 0 0; }
+#install .version a { color: inherit; }
+.picker-preview {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 12px 56px #00cde115, -12px 0 56px #eb70f51a;
+}
+.picker-preview img { width: 100%; height: auto; }
+.picker-preview span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: var(--panel-strong);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font-size: 14px;
+}
+.picker-preview:hover span { color: var(--accent); }
+@media (max-width: 875px) {
+  #install { grid-template-columns: minmax(0, 1fr); }
+  #install .button { font-size: 15px; padding-inline: 11px; }
+}
 .footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; color: var(--copy-dim); font-size: 14px; margin-top: 50px; padding: 24px 0 40px; border-top: 1px solid var(--line); }
 .footer a { color: inherit; }
 #engine { margin-left: auto; }
