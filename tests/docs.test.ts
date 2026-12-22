@@ -117,8 +117,7 @@ test('site loads the converter once and keeps its controls, labels and anchors c
         }
       }
       if (element.tagName === 'script' && element.getAttribute('src')?.split('?')[0] === './app.min.js') {
-        expect(element.getAttribute('type')).toBe('module');
-        expect(element.getAttribute('data-cfasync')).toBe('false');
+        expect(Object.fromEntries(element.attributes)).toMatchObject({ type: 'module', 'data-cfasync': 'false' });
         appScripts++;
       }
     },
