@@ -12,7 +12,7 @@ The repository contains a 3.0.0 candidate. The last confirmed public release is 
 | Open VSX | 2.1.1 | Live |
 | VS Code Marketplace | 2.1.1 | Live |
 
-The candidate adds multi-color edits and token tools while keeping the runtime dependency-free. Its 91,812-byte VSIX installed in isolated VS Code 1.96.0 and 1.151.1 profiles. See the [performance measurements](performance.md) for the tradeoffs and test scope. Before release, check the native and custom pickers on target displays, confirm store image rendering and finalize the candidate labels.
+The candidate adds multi-color edits and token tools while keeping the runtime dependency-free. The homepage update on 22 December brought back the interactive code preview and shortened the guide. The rebuilt 91,880-byte VSIX installed in isolated VS Code 1.96.0 and 1.151.1 profiles. See the [performance measurements](performance.md) for the tradeoffs and test scope. Before release, check the native and custom pickers on target displays, confirm store image rendering and finalize the candidate labels.
 
 Use `bun run verify:local` before packaging. Once a public release and its VSIX exist, update the GitHub record, download URL and visible label together. Update each remaining record only after confirming its public version. Run `bun run verify` when all channels agree. See the [release checklist](../README.md#versioning-and-releases).
 

@@ -56,7 +56,7 @@ The map uses a lookup table for display shading. In a separate comparison at 5°
 
 ## Page load
 
-Three fresh local Lighthouse 13.9.1 runs per device profile used the default mobile preset and the desktop preset in headless Chrome. Both versions used the same loopback static server without compression. The main page opens directly on the converter and uses local system fonts. Values below are medians. All six v3 runs scored 100 in performance, accessibility, best practices and SEO.
+Three fresh local Lighthouse 13.9.1 runs per device profile used the default mobile preset and the desktop preset in headless Chrome. Both versions were served over loopback without compression. The refreshed 3.0 homepage was measured on 22 December 2026. It uses a locally hosted Sora heading font and an interactive CSS preview. Shared colors still open directly at the converter. Values below are medians. All six v3 runs scored 100 in performance, accessibility, best practices and SEO.
 
 | Main converter | 2.1.1 mobile | 3.0 mobile | 2.1.1 desktop | 3.0 desktop |
 |---|---:|---:|---:|---:|
@@ -64,8 +64,10 @@ Three fresh local Lighthouse 13.9.1 runs per device profile used the default mob
 | Accessibility | 100 | 100 | 97 | 100 |
 | Largest contentful paint | 1.61 s | 1.05 s | 0.50 s | 0.28 s |
 | Total blocking time | 31.5 ms | 0 ms | 0 ms | 0 ms |
-| Cumulative layout shift | 0.1884 | 0.0001 | 0.0582 | 0.0003 |
-| Transferred bytes | 194,725 | 117,802 | 194,725 | 117,802 |
+| Cumulative layout shift | 0.1884 | 0 | 0.0582 | 0.0002 |
+| Transferred bytes | 194,725 | 111,371 | 194,725 | 111,371 |
+
+The earlier converter-first candidate transferred 117,802 bytes. Shorter page content and a minified script reduced that by 5.5% while restoring the color background and editor preview. Median largest contentful paint was unchanged to two decimal places.
 
 Build with `bun run build:site` and serve `site-dist/` on loopback. Run Lighthouse on the root URL once with default options and once with `--preset=desktop`. Repeat for each trial. These are lab scores. Real users' loading times and interactions depend on the device, network, browser and hosting. The browser check also covered copying, invalid drafts, keyboard input, link restoration, P3 mode, scale export, gallery navigation and the picker demo.
 
@@ -73,4 +75,4 @@ The standalone demo and error page each scored 100 in performance, accessibility
 
 ## Package
 
-The [last published VSIX](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1) was 1,073,957 bytes. The candidate is 91,812 bytes, down 91.5%. The README loads its two screenshots from a pinned repository revision, so viewing those screenshots requires network access. Color processing works offline. Combined production JavaScript grew from 32,732 to 34,701 bytes. CI checks a 35 KiB JavaScript limit and a 100 KiB VSIX limit. These budgets cover the emitted bundles and compressed package respectively.
+The [last published VSIX](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1) was 1,073,957 bytes. The candidate is 91,880 bytes, down 91.4%. The README loads its two screenshots from a pinned repository revision, so viewing those screenshots requires network access. Color processing works offline. Combined production JavaScript grew from 32,732 to 34,701 bytes. CI checks a 35 KiB JavaScript limit and a 100 KiB VSIX limit. These budgets cover the emitted bundles and compressed package respectively.

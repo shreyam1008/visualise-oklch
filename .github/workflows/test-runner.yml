@@ -33,7 +33,7 @@ jobs:
       - name: Verify generated web assets
         run: |
           bun run build:site
-          git diff --exit-code -- docs/color-tools.js docs/picker-demo.html
+          git diff --exit-code -- docs/color-tools.js docs/app.min.js docs/picker-demo.html
 
       - name: Enforce package budgets
         run: |

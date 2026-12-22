@@ -28,14 +28,16 @@ test('worker-free map changes P3 shading and keeps the sRGB boundary', () => {
   const request = { key: '29/0.4', hue: 29, scale: .4, width: 41, height: 101 };
   const standard = gamutRaster(request);
   const wider = gamutRaster({ ...request, p3: true });
-  const pixel = (38 * request.width + 27) * 4; // L=.62, C=.27, H=29
+  // L=.62, C=.27, H=29
+  const pixel = (38 * request.width + 27) * 4;
   expect(wider.boundary).toBe(standard.boundary);
   expect(wider.pixels[pixel]).toBe(255);
   expect(standard.pixels[pixel]).toBeLessThan(50);
 });
 
 test('picker raster stays within one byte of full-precision sRGB shading, including stripes', () => {
-  const width = 180, height = 120;
+  const width = 180;
+  const height = 120;
   const pixels = new Uint8ClampedArray(width * height * 4);
   const expected = new Uint8ClampedArray(4);
   for (const hueDegrees of [0, 29, 140, 264.05, 315]) {

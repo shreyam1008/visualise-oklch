@@ -34,7 +34,7 @@ Try this in a CSS file or open the [24-color palette](examples/palette.json).
 
 ## Browser converter
 
-Paste a numeric CSS color in any of the six fields and use the adjacent button to copy the result. Press Escape to restore an incomplete edit. **Share color** puts the current OKLCH coordinates and opacity in the link. The map, contrast and token tools use the same color calculations as the editor. The standalone picker demo can send an edited color to the converter. Its favorites and recent colors last until reload.
+Choose a swatch in the live CSS preview, or [jump to the converter](https://visualise-oklch.shreyam1008.com.np/#playground). Paste a numeric CSS color in any of the six fields and use the adjacent button to copy the result. Press Escape to restore an incomplete edit. **Share color** puts the current OKLCH coordinates and opacity in the link. The map, contrast and token tools use the same color calculations as the editor. The standalone picker demo can send an edited color to the converter. Its favorites and recent colors last until reload.
 
 ## Inline previews
 
@@ -89,10 +89,12 @@ Choose **Extensions: Install from VSIX…** in a test profile and select the gen
 | `bun run test` / `bun run coverage` | Unit and fixture tests, with optional coverage. |
 | `bun run test:editor 1.96.0 stable` | Downloads and runs real VS Code hosts with isolated profiles. Linux CI uses a virtual display. |
 | `bun run benchmark` | Node scanner and color detection timings with five warmups and 31 measurements per case. Compare runs on the same machine. |
-| `bun run build:site` | Rebuilds the shared browser code and standalone picker demo, then prepares `site-dist/`. Commit regenerated files in `docs/` with their sources. |
+| `bun run build:site` | Minifies `docs/app.js`, rebuilds the shared color tools and picker demo, then prepares `site-dist/`. Commit regenerated files in `docs/` with their sources. |
 | `bun run check:size` | Checks the 35 KiB combined production JavaScript budget. Pass the VSIX path to check its 100 KiB budget too. |
 
-See the [performance measurements](docs/performance.md) for the baseline, test fixtures and results.\n\n## Versioning and releases
+See the [performance measurements](docs/performance.md) for the baseline, test fixtures and results.
+
+## Versioning and releases
 
 1. Use Changesets for future version changes. Keep the package version, current [distribution log](docs/distribution-log.md) package row and website `softwareVersion` aligned. While preparing a candidate, label it `vX.Y.Z release candidate` in the site and keep the download URL pointed at the last public release.
 2. Before tagging, finalize the changelog and remove the candidate notice from the listing README. Verify the package and editor checks. A published GitHub release with a matching tag triggers [Publish Extension](.github/workflows/publish.yml). A tag alone does not publish. A manual workflow run builds an artifact only.

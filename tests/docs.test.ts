@@ -12,6 +12,7 @@ describe('docs site', () => {
     expect(demo).toContain('Applied to this demo only. No file changed.');
     expect(demo).toContain('id="plane"');
     expect(demo).toContain('id="apply"');
+    expect(demo).toContain('href="./#playground"');
     expect(demo).not.toContain('src="demo-client.js"');
   });
   test('machine-readable entities describe the real tool and tutorial without rating claims', () => {
@@ -20,12 +21,11 @@ describe('docs site', () => {
       const value = JSON.parse(match[1] ?? '{}');
       return value['@graph'] ?? [value];
     });
-    expect(entities.some(entity => entity['@type'] === 'WebApplication')).toBe(true);
+    const converter = entities.find(entity => entity['@type'] === 'WebApplication');
+    expect(converter?.url).toBe('https://visualise-oklch.shreyam1008.com.np/#playground');
     expect(entities.some(entity => Array.isArray(entity['@type']) && entity['@type'].includes('LearningResource'))).toBe(true);
     expect(JSON.stringify(entities)).not.toContain('aggregateRating');
     expect(readFileSync(resolve(docsRoot, 'llms.txt'), 'utf8')).toContain('#lightness-lab');
-    expect(indexHtml).toContain('data-shared-color');
-    expect(indexHtml).toContain('data-ambient-toggle');
   });
   test('ships essential crawler assets', () => {
     expect(existsSync(resolve(docsRoot, '.nojekyll'))).toBe(true);
@@ -49,10 +49,9 @@ describe('docs site', () => {
   });
 
   test('contains canonical SEO metadata', () => {
-    expect(indexHtml).toContain('https://visualise-oklch.shreyam1008.com.np/');
+    expect(indexHtml).toContain('rel="canonical" href="https://visualise-oklch.shreyam1008.com.np/"');
     expect(indexHtml).toContain('Visualise OKLCH');
     expect(indexHtml).toContain('Open VSX');
-    expect(indexHtml).toContain('Native picker editing');
     expect(indexHtml).toContain('google-site-verification');
     expect(indexHtml).toContain('Shreyam Adhikari');
     expect(indexHtml).toContain('"@type": "SoftwareApplication"');
@@ -60,14 +59,21 @@ describe('docs site', () => {
     expect(indexHtml).toContain('property="og:image"');
   });
 
-  test('includes the interactive playground hooks', () => {
-    expect(indexHtml).toContain('data-channel="lightness"');
-    expect(indexHtml).toContain('data-output-oklch-full');
-    expect(indexHtml).toContain('data-output-hex-row');
+  test('keeps the landing page focused on the converter, lightness lab and extension', () => {
+    const sections: string[] = [];
+    const heroLinks: string[] = [];
+    new HTMLRewriter()
+      .on('main > section[id]', { element(node) { sections.push(node.getAttribute('id')!); } })
+      .on('.hero a[href]', { element(node) { heroLinks.push(node.getAttribute('href')!); } })
+      .transform(indexHtml);
+    expect(sections).toEqual(['playground', 'lightness-lab', 'install']);
+    expect(heroLinks).toContain('#playground');
+    expect(heroLinks).toContain('#install');
+    expect(indexHtml).toContain('href="./picker-demo.html"');
+    expect(indexHtml).toContain('data-gamut-space');
+    expect(indexHtml).toContain('data-fit-gamut');
     expect(indexHtml).toContain('data-oklch-ramp');
     expect(indexHtml).toContain('data-hsl-ramp');
-    expect(indexHtml).toContain('data-token-cloud');
-    expect(indexHtml).toContain('built-in picker');
   });
 
   test('keeps attribution compact in the footer', () => {
@@ -110,7 +116,7 @@ test('site loads the converter once and keeps its controls, labels and anchors c
           for (const id of value.split(/\s+/)) references.add(id);
         }
       }
-      if (element.tagName === 'script' && element.getAttribute('src')?.split('?')[0] === './app.js') {
+      if (element.tagName === 'script' && element.getAttribute('src')?.split('?')[0] === './app.min.js') {
         expect(element.getAttribute('type')).toBe('module');
         appScripts++;
       }

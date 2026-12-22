@@ -16,7 +16,7 @@
     <meta name="author" content="shreyam1008" />
     <meta name="google-site-verification" content="nsLMV5dqPB3vxpuq7DPX9iBtRAikKDpxEUJNvMnriTk" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
-    <meta name="theme-color" content="#0c0f19" />
+    <meta name="theme-color" content="#07111e" />
     <link rel="canonical" href="https://visualise-oklch.shreyam1008.com.np/" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
@@ -42,7 +42,8 @@
     />
     <meta name="twitter:image" content="https://visualise-oklch.shreyam1008.com.np/og.png" />
     <meta name="twitter:image:alt" content="Visualise OKLCH color tools with code and red and cyan swatches" />
-    <link rel="stylesheet" href="./styles.css?v=3" />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/sora-latin-800.woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css?v=3.1" />
     <link rel="alternate" type="text/plain" title="Machine-readable site guide" href="./llms.txt" />
     <script type="application/ld+json">
       {
@@ -123,56 +124,79 @@
     }
     </script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#playground">Skip to color converter</a>
-    <div class="living-glow" data-living-glow aria-hidden="true"></div>
+    <div class="living-glow" data-living-glow aria-hidden="true">
+      <div class="atmosphere"></div>
+      <i class="orbit orbit-rose"></i><i class="orbit orbit-blue"></i><i class="orbit orbit-violet"></i>
+      <span>oklch(65% .22 25)</span><span>#ff0000</span>
+      <span>hsl(0 100% 50%)</span><span>rgb(255 0 0)</span><span>oklab(.63 .22 .13)</span>
+    </div>
     <header class="topbar">
       <a class="brand" href="#top">
-        <img src="./logo-mark.svg" alt="" width="40" height="40" />
-        <span>
-          <strong>Visualise OKLCH</strong>
-        </span>
+        <img src="./logo-mark.svg" alt="" width="42" height="42" />
+        <strong>Visualise OKLCH</strong>
       </a>
       <nav class="nav" aria-label="Main navigation">
-        <a href="#playground" aria-current="location">Converter</a>
-        <a href="#lightness-lab">Explore</a>
-        <a href="#install">Install</a>
-        <details class="nav-more">
-          <summary>More</summary>
-          <div class="nav-menu">
-            <a href="#why">Why OKLCH</a>
-            <a href="#engine">Behind the scenes</a>
-            <a href="#ship">Build &amp; publish</a>
-            <a href="https://github.com/shreyam1008/visualise-oklch">GitHub</a>
-          </div>
-        </details>
+        <a href="#playground">Converter</a>
+        <a href="#lightness-lab">Lightness</a>
+        <a href="#install">Extension</a>
       </nav>
-      <a class="get-extension" href="https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch">Get extension <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a class="source-link" href="https://github.com/shreyam1008/visualise-oklch">
+        <img src="./github.svg" width="22" height="22" alt="" /> GitHub
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
     </header>
 
-    <main id="top" class="page">
-      <noscript><p>Enable JavaScript to convert colors, or <a href="#install">read the extension guide</a>.</p></noscript>
+    <main class="page">
+      <section class="hero" aria-labelledby="intro">
+        <div class="hero-copy">
+          <h1 id="intro">See <span>color</span><br />as you code.</h1>
+          <p>Preview OKLCH in your editor and convert between six CSS color formats.</p>
+          <div class="actions">
+            <a class="button primary" href="#playground">Pick a color <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
+            <a class="button" href="#install"><img src="./vscode.svg" width="26" height="26" alt="" /> Get the extension</a>
+          </div>
+        </div>
+        <div class="editor" data-editor role="group" aria-label="Live CSS preview and color presets">
+          <div class="window-bar"><i></i>theme.css</div>
+          <div class="editor-code">
+            <code><b>.button</b> {</code>
+            <code class="active-line">background: <span class="code-value"><i data-code-swatch></i><span data-live-code>oklch(62.8% 0.258 29.2)</span>;</span></code>
+            <code>color: <i data-ink-swatch></i><span data-code-ink>#000</span>;</code>
+            <code>}</code>
+          </div>
+          <div class="editor-palette" data-presets>
+            <button type="button" data-preset="cherry" aria-label="Cherry" title="Cherry"></button>
+            <button type="button" data-preset="lagoon" aria-label="Lagoon" title="Lagoon"></button>
+            <button type="button" data-preset="citrus" aria-label="Citrus" title="Citrus"></button>
+            <button type="button" data-preset="orchid" aria-label="Orchid" title="Orchid"></button>
+            <button type="button" data-preset="slate" aria-label="Slate" title="Slate"></button>
+          </div>
+        </div>
+      </section>
+      <noscript><p>Enable JavaScript to convert colors, or <a href="#install">get the extension</a>.</p></noscript>
       <section id="playground" class="section playground" aria-labelledby="converter">
         <div class="workspace-title">
-          <h1 id="converter">Color converter</h1>
+          <h2 id="converter">Color converter</h2>
           <button data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 7a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg> Share color</button>
         </div>
         <div class="playground-grid">
           <div class="preview-panel">
             <div class="preview-stage">
-              <div class="preview-surface" data-preview-surface></div>
+              <div class="preview-surface"><div data-preview-surface></div></div>
               <strong data-output-name>Signal Red</strong><strong data-live-hex>#ff0000</strong>
             </div>
             <div class="visual-tools">
               <section class="wheel-window" aria-labelledby="wheel-title">
-                <h2 id="wheel-title">Hue wheel</h2>
+                <h3 id="wheel-title">Hue wheel</h3>
                 <div class="hue-wheel" data-hue-wheel role="slider" tabindex="0" aria-label="OKLCH hue wheel" aria-valuemin="0" aria-valuemax="360" aria-valuenow="29.23" aria-describedby="wheel-help">
                   <div class="wheel-center"><span data-wheel-swatch></span><strong data-wheel-value>29.2°</strong></div><span class="wheel-marker" data-wheel-marker></span>
                 </div>
               </section>
               <section class="gamut-window" aria-labelledby="gamut-title">
                 <div class="gamut-heading">
-                  <h2 id="gamut-title">Gamut map</h2>
+                  <h3 id="gamut-title">Gamut map</h3>
                   <select data-gamut-space aria-label="Map gamut">
                     <option value="srgb">sRGB</option>
                     <option value="p3">Display P3</option>
@@ -184,9 +208,9 @@
                   <span class="map-light">L 100%</span><span class="map-dark">L 0%</span>
                 </div>
                 <div class="map-axis"><span>0</span><span data-map-scale>Vivid · C 0.4 →</span></div>
-
               </section>
             </div>
+            <p class="tool-hints" id="wheel-help">Drag or use arrow keys. <span id="map-help">Stripes mark colors outside the selected gamut. The white line marks sRGB.</span></p>
             <p data-raster-note></p>
             <div class="map-status"><output data-map-status></output><button type="button" data-fit-gamut>Fit to sRGB</button></div>
           </div>
@@ -194,25 +218,21 @@
             <div class="format-grid">
               <article class="format-card">
                 <span>OKLCH</span>
-                <code data-output-oklch-full hidden>oklch(62.795536% 0.257683 29.233885)</code>
                 <textarea aria-label="OKLCH color" data-format-input="oklch" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done">oklch(62.795536% 0.257683 29.233885)</textarea>
                 <button type="button" data-copy-format="oklch" aria-label="Copy OKLCH"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v11h2"/></svg></button>
               </article>
               <article class="format-card">
                 <span>HEX</span>
-                <code data-output-hex hidden>#ff0000</code>
                 <textarea aria-label="HEX color" data-format-input="hex" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done">#ff0000</textarea>
                 <button type="button" data-copy-format="hex" aria-label="Copy HEX"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v11h2"/></svg></button>
               </article>
               <article class="format-card">
                 <span>RGB</span>
-                <code data-output-rgb hidden>rgb(255 0 0)</code>
                 <textarea aria-label="RGB color" data-format-input="rgb" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done">rgb(255 0 0)</textarea>
                 <button type="button" data-copy-format="rgb" aria-label="Copy RGB"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v11h2"/></svg></button>
               </article>
               <article class="format-card">
                 <span>HSL</span>
-                <code data-output-hsl hidden>hsl(0 100% 50%)</code>
                 <textarea aria-label="HSL color" data-format-input="hsl" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done">hsl(0 100% 50%)</textarea>
                 <button type="button" data-copy-format="hsl" aria-label="Copy HSL"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v11h2"/></svg></button>
               </article>
@@ -252,23 +272,11 @@
                 <strong data-alpha-value>100%</strong>
                 <input data-channel="alpha" type="range" min="0" max="100" step="0.01" value="100" />
               </label>
-
             </div>
           </div>
         </div>
-        <div class="preset-bar">
-            <div class="preset-row" data-presets>
-              <button type="button" data-preset="cherry">Cherry</button>
-              <button type="button" data-preset="lagoon">Lagoon</button>
-              <button type="button" data-preset="citrus">Citrus</button>
-              <button type="button" data-preset="orchid">Orchid</button>
-              <button type="button" data-preset="slate">Slate</button>
-            </div>
-
-          <label class="ambient-toggle"><input type="checkbox" data-ambient-toggle checked /> Ambient color</label>
-        </div>
         <section class="color-scale" aria-label="Color scale">
-          <h2>Color scale</h2>
+          <h3>Color scale</h3>
           <div data-token-cloud></div>
           <div class="export"><button data-copy-scale="css" aria-label="Copy CSS variables">CSS <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v11h2"/></svg></button><button data-copy-scale="theme" aria-label="Copy Tailwind theme">Tailwind <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v11h2"/></svg></button></div>
         </section>
@@ -276,346 +284,75 @@
           <label>Contrast against <input type="color" aria-label="Background color" value="#ffffff" data-background></label>
           <span data-sample aria-hidden="true">Aa</span><output data-contrast></output>
           <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG AA · sRGB</a>
+          <label class="ambient-toggle"><input type="checkbox" data-ambient-toggle checked /> Ambient color</label>
         </div>
         <p class="clipboard-feedback" data-feedback role="status"></p>
         <textarea data-manual-copy aria-label="Select and copy" hidden readonly></textarea>
-        <details class="fallback-guide"><summary>Using the wheel, map and sliders</summary>
-          <p>Paste a numeric color into any of the six fields. Edit the sliders or use the arrow keys to adjust it. Use Share color to copy a link. Conversion stays in your browser.</p>
-          <p>The scale goes from 98% to 18% lightness in 8-point steps. Each shade keeps hue and opacity, reducing chroma when needed to fit sRGB. Select a shade to use it as your new color. Contrast uses the sRGB fallback over your chosen background.</p>
-          <p data-output-oklch></p><span data-map-hue></span>
-          <p id="wheel-help">0° at the top, clockwise. Use the arrows for 1° steps and hold Shift for 10° steps. Ring shows reference hues at L 72%, C 0.14, fitted to sRGB. Center is your color.</p>
-          <div class="mini-rgb" aria-label="Current sRGB channels">
-          <div class="red"><span>R</span><span class="mini-track"><i data-mini-bar="red"></i></span><output data-mini-value="red"></output></div>
-          <div class="green"><span>G</span><span class="mini-track"><i data-mini-bar="green"></i></span><output data-mini-value="green"></output></div>
-          <div class="blue"><span>B</span><span class="mini-track"><i data-mini-bar="blue"></i></span><output data-mini-value="blue"></output></div>
+        <div class="fallback" id="srgb-fallback">
+          <div>
+            <h3><span class="fallback-pair" aria-hidden="true"><i data-original-preview></i><i data-fallback-preview></i></span> sRGB fallback</h3>
+            <p data-fallback-change></p>
+            <label id="lch-and-oklch">CIELCH (D50) <input data-lch-output readonly aria-label="CIELCH representation of sRGB fallback" /></label>
           </div>
-          <p>RGB · 0–255 · sRGB fallback</p>
-          <div class="map-key"><span>◯ Your color</span><span>● sRGB fallback</span><span>▧ Outside the selected gamut</span></div>
-          <p id="map-help">Use arrow keys to adjust chroma and lightness. Hold Shift for larger steps. Stripes mark colors outside the selected gamut. The white line shows the sRGB boundary even in Display P3 mode. The map uses sRGB shading.</p>
-        </details>
-        <details class="color-anatomy panel">
-          <summary>New to OKLCH? Read the lightness, chroma and hue guide</summary>
-          <p class="panel-kicker">Anatomy of your color</p>
-          <div class="formula" aria-label="OKLCH channels">
-            <code>oklch(</code>
-            <div><code data-formula="lightness">62.8%</code><span>L · lightness</span></div>
-            <div><code data-formula="chroma">0.2577</code><span>C · chroma</span></div>
-            <div><code data-formula="hue">29.23</code><span>H · hue</span></div>
-            <code>/</code><div><code data-formula="alpha">100%</code><span>opacity · optional</span></div>
-            <code>)</code>
+          <div class="snippet">
+            <pre><code data-fallback-css></code></pre>
+            <button data-copy-snippet type="button">Copy CSS</button>
           </div>
-          <div class="channel-lessons">
-            <article>
-              <h3><b>L</b> From dark to light</h3>
-              <p>0% is black; 100% is white. In between, L describes perceived lightness. Try it for a theme’s tonal steps.</p>
-              <div class="channel-ramp" data-lesson-ramp="lightness" aria-hidden="true"></div>
-              <div class="ramp-labels"><span>0% · dark</span><span>100% · light</span></div>
-            </article>
-            <article>
-              <h3><b>C</b> From neutral to vivid</h3>
-              <p>0 removes the color, leaving gray. Increase C to add colorfulness. The displayable limit depends on L and H.</p>
-              <div class="channel-ramp" data-lesson-ramp="chroma" aria-hidden="true"></div>
-              <div class="ramp-labels"><span>0 · neutral</span><span>0.3 · vivid</span></div>
-            </article>
-            <article>
-              <h3><b>H</b> Around the color wheel</h3>
-              <p>The hue angles 0° and 360° meet. Rotate it to explore color families. At C = 0, hue has no visible effect.</p>
-              <div class="channel-ramp" data-lesson-ramp="hue" aria-hidden="true"></div>
-              <div class="ramp-labels"><span>0°</span><span>180°</span><span>360°</span></div>
-            </article>
-          </div>
-          <p class="lesson-note">Each ramp varies only its named channel before conversion, holding the others at your selected values. Ramps are opaque sRGB previews; chroma is reduced where needed to fit. Alpha controls transparency: 0% is invisible, 100% is opaque.</p>
-          <p class="lesson-note">Explore further: <a href="https://oklch.com/">OKLCH.com’s graphs and gamut tools</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/oklch">MDN’s CSS reference</a>.</p>
-        </details>
-
-        <p class="gamut-note" data-gamut-note></p>
-        <details class="fallback-guide" id="srgb-fallback">
-          <summary>What does “fallback” mean?</summary>
-          <p>A fallback is a version that fits a target color range. Here the target is sRGB. We reduce OKLCH chroma when needed, keeping lightness and hue fixed; your original value stays untouched until you choose Fit to sRGB.</p>
-          <div class="fallback-pair">
-            <figure><div class="fallback-tile" data-original-preview></div><figcaption>Original OKLCH · browser-rendered</figcaption></figure>
-            <figure><div class="fallback-tile" data-fallback-preview></div><figcaption>Chroma-reduced sRGB fallback</figcaption></figure>
-          </div>
-          <output data-fallback-change></output>
-          <p>The original preview depends on your browser and screen, so the two may look alike. These previews preserve alpha over the same checkerboard. This tool’s chroma-reduction policy is not a guarantee of identical browser gamut mapping.</p>
-          <pre><code data-fallback-css></code></pre>
-          <p>The first CSS declaration is also a syntax fallback for browsers that cannot parse OKLCH. Browser support and display gamut are separate issues.</p>
-        </details>
-        <details class="fallback-guide" id="lch-and-oklch">
-          <summary>OKLCH and LCH: same letters, different spaces</summary>
-          <p>Both describe lightness, chroma and hue. CSS <code>lch()</code> is CIELCH, based on CIELAB with a D50 white point. <code>oklch()</code> is based on Oklab with D65. A hue angle, chroma number or lightness value cannot simply be copied from one to the other.</p>
-          <p>For example, 100% chroma means 150 in CSS LCH, but 0.4 in OKLCH. Those percentage references are not gamut limits.</p>
-          <label class="lch-output">Your sRGB fallback expressed as CIELCH <input data-lch-output readonly aria-label="CIELCH representation of sRGB fallback" /></label>
-          <p>This read-only value converts the fallback—not the original wide-gamut color. It is separate from the six editable formats above. <a class="text-link" href="https://www.w3.org/TR/css-color-4/#specifying-lab-lch">Read the CSS color definitions ↗</a></p>
-        </details>
-        <a class="text-link" href="#lightness-lab">Watch this color’s RGB channels change with lightness →</a>
-        <div class="code-block">
-          <p>CSS snippet</p>
-          <pre><code data-output-css>:root {
-  --brand: oklch(62.795536% 0.257683 29.233885);
-}</code></pre>
-        </div>
-        <div class="tip-card">
-          <p class="panel-kicker">Try this with your color</p>
-          <p data-live-tip>
-            Raising OKLCH lightness moves brightness more evenly than HSL lightness, which often shifts perceived
-            saturation at the same time.
-          </p>
         </div>
       </section>
 
       <section id="lightness-lab" class="section">
-        <div class="section-heading">
-          <p class="eyebrow">Lightness experiment</p>
-          <h2>How lightness changes RGB</h2>
-          <p>Move the slider to change lightness while holding hue and chroma fixed. Each line tracks one RGB channel. Where the color reaches the edge of sRGB, the converter reduces chroma and the curves can bend or flatten.</p>
-        </div>
-        <div class="lightness-explorer panel">
-          <div class="shared-color-strip">
-            <span class="shared-color-swatch" data-shared-swatch aria-hidden="true"></span>
-            <div><strong>Your picker color · same live experiment</strong><code data-shared-color>oklch(62.795536% 0.257683 29.233885)</code><span>Only L moves here. C and H come from the picker above.</span></div>
-            <a class="text-link" href="#playground">← Edit hue &amp; chroma</a>
-          </div>
-          <div class="lab-control">
-            <label for="lab-lightness">Move lightness <output data-lab-value>62.8%</output></label>
-            <input id="lab-lightness" data-channel="lightness" type="range" min="0" max="100" step="0.1" value="62.8" />
-            <p data-fixed-channels>Chroma 0.2577 · hue 29.23° stay fixed</p>
-          </div>
-          <div class="chart-legend"><span class="red">Red</span><span class="green">Green</span><span class="blue">Blue</span><span>RGB channels: 0–255</span></div>
-          <div class="lightness-pair">
-            <article><div data-compare-before class="compare-color"></div><div><span>10 points darker</span><strong data-compare-before-label></strong><code data-compare-before-hex></code></div></article>
-            <span class="compare-arrow" aria-hidden="true">→</span>
-            <article><div data-compare-after class="compare-color"></div><div><span>Your current lightness</span><strong data-compare-after-label></strong><code data-compare-after-hex></code></div></article>
-          </div>
-          <p class="chart-takeaway" data-chart-takeaway></p>
-          <p class="chart-instructions">Read left to right: lightness increases. Read up: the RGB channel increases. The shaded slice compares the two swatches above. Drag across the chart, or use the lightness slider.</p>
-          <svg class="rgb-chart" viewBox="0 0 600 270" role="img" aria-labelledby="rgb-chart-title rgb-chart-description">
-            <title id="rgb-chart-title">RGB channels across OKLCH lightness</title>
-            <desc id="rgb-chart-description">Red, green and blue channel values for a constant chroma and hue. A vertical line marks the selected lightness. Exact values are listed in the table below.</desc>
-            <rect data-chart-band y="25" height="180" fill="#c2dfef" opacity="0.08"/>
-            <line data-chart-before y1="25" y2="205" stroke="#bac8db" stroke-dasharray="2 6" opacity="0.5"/>
-            <path class="chart-grid" d="M50 25H550M50 115H550M50 205H550M50 25V205M300 25V205M550 25V205" />
-            <text x="7" y="30">255</text><text x="7" y="120">128</text><text x="25" y="210">0</text>
-            <text x="50" y="245">L 0%</text><text x="280" y="245">50%</text><text x="515" y="245">100%</text>
-            <path data-rgb-curve="red" class="red-curve" /><path data-rgb-curve="green" class="green-curve" /><path data-rgb-curve="blue" class="blue-curve" />
-            <line data-chart-cursor x1="364" x2="364" y1="25" y2="205" />
-            <circle data-channel-point="red" r="5" /><circle data-channel-point="green" r="5" /><circle data-channel-point="blue" r="5" />
-          </svg>
-          <div class="experiment-ramp" data-experiment-ramp aria-hidden="true"></div>
-          <div class="channel-readouts" data-channel-readouts></div>
-          <p class="lesson-note" data-step-note>Channel differences compare the current color with a color 10 lightness points darker, at the same C and H.</p>
-          <div class="table-scroll"><table class="conversion-table"><caption>Equal 10-point lightness steps, unequal RGB steps. These samples are opaque; alpha is independent.</caption><thead><tr><th scope="col">OKLCH L</th><th scope="col">HEX</th><th scope="col">RGB</th><th scope="col">Δ RGB from previous row</th><th scope="col">sRGB</th></tr></thead><tbody data-lightness-table></tbody></table></div>
-        </div>
-      </section>
-
-      <section id="why" class="section">
-        <div class="section-heading">
-          <p class="eyebrow">Why It Wins</p>
-          <h2>Same idea, cleaner mental model: perceptual steps instead of guesswork.</h2>
-        </div>
-
-        <div class="comparison-grid">
-          <article class="panel ladder-panel">
-            <div class="ladder-heading">
-              <h3>OKLCH lightness ramp</h3>
-              <p>Uniform steps feel like actual steps.</p>
+        <h2>How lightness changes RGB</h2>
+        <p>Drag the chart to change lightness. Chroma and hue stay fixed.</p>
+        <div class="lab-grid panel">
+          <div class="experiment">
+            <div class="shared-color"><i data-shared-swatch></i><code data-shared-color></code></div>
+            <label for="lab-lightness">Lightness <output data-lab-value>62.8%</output></label>
+            <input id="lab-lightness" data-channel="lightness" data-experiment-ramp type="range" min="0" max="100" step="0.1" value="62.8" />
+            <svg class="rgb-chart" viewBox="0 0 600 270" role="img" aria-labelledby="rgb-chart-title rgb-chart-description">
+              <title id="rgb-chart-title">RGB channels across OKLCH lightness</title>
+              <desc id="rgb-chart-description">Red, green and blue channel values for a constant chroma and hue. A vertical line marks the selected lightness. The table gives RGB values at ten-point intervals.</desc>
+              <rect data-chart-band y="25" height="180" fill="#c2dfef" opacity="0.08"/>
+              <line data-chart-before y1="25" y2="205" stroke="#bac8db" stroke-dasharray="2 6" opacity="0.5"/>
+              <path class="chart-grid" d="M50 25H550M50 115H550M50 205H550M50 25V205M300 25V205M550 25V205" />
+              <text x="7" y="30">255</text><text x="7" y="120">128</text><text x="25" y="210">0</text>
+              <text x="50" y="245">L 0%</text><text x="280" y="245">50%</text><text x="515" y="245">100%</text>
+              <path data-rgb-curve="red" class="red-curve" /><path data-rgb-curve="green" class="green-curve" /><path data-rgb-curve="blue" class="blue-curve" />
+              <line data-chart-cursor x1="364" x2="364" y1="25" y2="205" />
+              <circle data-channel-point="red" r="5" /><circle data-channel-point="green" r="5" /><circle data-channel-point="blue" r="5" />
+            </svg>
+            <div class="lightness-pair">
+              <span><i data-compare-before></i><strong data-compare-before-label></strong> <code data-compare-before-hex></code></span>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+              <span><i data-compare-after></i><strong data-compare-after-label></strong> <code data-compare-after-hex></code></span>
             </div>
-            <div class="ladder-row" data-oklch-ramp></div>
-          </article>
-
-          <article class="panel ladder-panel">
-            <div class="ladder-heading">
-              <h3>HSL lightness ramp</h3>
-              <p>Equivalent hue and saturation, less predictable perception.</p>
-            </div>
-            <div class="ladder-row" data-hsl-ramp></div>
-          </article>
-        </div>
-
-        <div class="equivalent-row panel">
-          <div>
-            <p class="panel-kicker">Color formats &amp; sRGB fallbacks</p>
-            <h3>One color in four formats</h3>
+            <div class="channel-readouts" data-channel-readouts></div>
           </div>
-          <div class="equivalent-codes">
-            <code data-output-oklch-row>oklch(62.795536% 0.257683 29.233885)</code>
-            <code data-output-hex-row>#ff0000</code>
-            <code data-output-rgb-row>rgb(255 0 0)</code>
-            <code data-output-hsl-row>hsl(0 100% 50%)</code>
+          <div class="samples" tabindex="0" role="region" aria-label="Lightness samples">
+            <table class="conversion-table">
+              <caption>Opaque sRGB samples</caption>
+              <thead><tr><th scope="col">L</th><th scope="col">HEX</th><th scope="col">RGB</th><th scope="col">Δ RGB</th><th scope="col">Chroma</th></tr></thead>
+              <tbody data-lightness-table></tbody>
+            </table>
           </div>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <h3>Edit in OKLCH</h3>
-            <p>
-              Place the cursor inside a color and run Visualise OKLCH: Edit Color in OKLCH from the command palette
-              or right-click menu. Adjust L, C, H, and alpha independently, see the sRGB boundary, and Apply one undoable edit.
-              The built-in picker remains available from the color swatch for quick sRGB edits.
-            </p>
-          </article>
-          <article class="feature-card">
-            <h3>Readable CSS</h3>
-            <p>
-              Read the first number to compare lightness. Two colors with the same L can have very different red, green and blue values.
-            </p>
-          </article>
-          <article class="feature-card">
-            <h3>Build a scale</h3>
-            <p>
-              Set one hue and adjust lightness in steps. For pale and dark shades, reduce chroma to keep the color inside sRGB.
-            </p>
-          </article>
-          <article class="feature-card">
-            <h3>Use a theme token</h3>
-            <p>
-              Copy the scale into a CSS file and try <code>color: var(--color-brand-700)</code>. For Tailwind v4, copy the theme and use <code>text-brand-700</code>.
-            </p>
-          </article>
+          <div id="why" class="comparison">
+            <div><h3>OKLCH lightness</h3><div class="ladder-row" data-oklch-ramp></div></div>
+            <div><h3>HSL lightness</h3><div class="ladder-row" data-hsl-ramp></div></div>
+          </div>
         </div>
       </section>
 
       <section id="install" class="section">
-        <div class="section-heading">
-          <p class="eyebrow">From playground to editor</p>
-          <h2>Visualise OKLCH for VS Code</h2>
-          <p>See inline previews and use the built-in picker while editing CSS. The 3.0 preview adds multi-cursor edits, a Display P3 map, contrast checks, workspace favorites and CSS or Tailwind v4 export.</p>
+        <h2>Visualise OKLCH for VS Code</h2>
+        <p>Click a swatch for the built-in picker, or right-click a color and choose <strong>Edit Color in OKLCH</strong>.</p>
+        <div class="actions">
+          <a class="button primary" href="https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch">VS Code Marketplace</a>
+          <a class="button" href="https://open-vsx.org/extension/shreyam1008/visualise-oklch">Open VSX</a>
+          <a class="button" href="./picker-demo.html">Try the picker</a>
+          <button class="button" type="button" data-open-screenshots aria-haspopup="dialog" aria-controls="extension-screenshots">View screenshots</button>
         </div>
-        <div class="extension-preview-actions">
-          <a class="button" href="./picker-demo.html">Try the v3.0.0 release candidate picker</a>
-          <button class="button button-secondary" type="button" data-open-screenshots aria-haspopup="dialog" aria-controls="extension-screenshots">View extension screenshots <span aria-hidden="true">↗</span></button>
-          <span>Native picker editing and custom controls</span>
-        </div>
-        <div class="ship-grid">
-          <article class="panel command-panel">
-            <h3>1. Install Visualise OKLCH</h3>
-            <p>In VS Code’s Extensions view, search for <strong>Visualise OKLCH</strong> by <strong>shreyam1008</strong>, or run:</p>
-            <pre><code>code --install-extension shreyam1008.visualise-oklch</code></pre>
-            <p>Using an Open VSX editor such as VSCodium? Install from the <a href="https://open-vsx.org/extension/shreyam1008/visualise-oklch">Open VSX listing</a>. For VS Code, use the <a href="https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch">Marketplace listing</a>.</p>
-          </article>
-          <article class="panel command-panel">
-            <h3>2. Try a small CSS palette</h3>
-            <pre><code>:root {
-  --surface: oklch(96% 0.015 255);
-  --accent:  oklch(60% 0.16 255);
-  --ink:     oklch(25% 0.03 255);
-}
-
-.card {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--accent);
-}</code></pre>
-            <p>Paste into a CSS file, place the cursor inside a color, and run Edit Color in OKLCH. Keep H at 255 for a shared color family; adjust L for tone and C for a quieter surface or stronger accent. Stripes mark colors outside sRGB; Fit to sRGB reduces chroma when you want a displayable sRGB value.</p>
-          </article>
-        </div>
-        <p class="lesson-note">Check text contrast against its actual background before shipping. OKLCH lightness alone does not guarantee accessible contrast; transparency and gamut mapping also affect the rendered result.</p>
+        <p class="version">The demo previews the v3.0.0 release candidate. <a href="./examples/palette.json" download>Download the sample palette</a></p>
       </section>
-
-      <section id="engine" class="section">
-        <div class="section-heading">
-          <p class="eyebrow">Behind The Scenes</p>
-          <h2>How inline previews stay responsive</h2>
-        </div>
-
-        <div class="engine-grid">
-          <article class="panel engine-card">
-            <h3>Shared decoration pools</h3>
-            <p>
-              The extension reuses one decoration type per rendered swatch instead of allocating one per match, cutting
-              editor churn where the old implementation was slowest.
-            </p>
-          </article>
-          <article class="panel engine-card">
-            <h3>Visible-range strategy</h3>
-            <p>
-              Small files scan fully. Large files switch to padded visible-range scanning, so the extension stays
-              useful without touching the whole document on every change.
-            </p>
-          </article>
-          <article class="panel engine-card">
-            <h3>Editor checks</h3>
-            <p>
-              The repo validates with both `typescript@rc` and `tsgo`, alongside Bun tests, coverage, and VSIX package
-              checks.
-            </p>
-          </article>
-          <article class="panel engine-card">
-            <h3>Small download</h3>
-            <p>
-              The project stays small, transparent, and easy to ship: source on GitHub, packages on Open VSX, and a
-              plain HTML docs site that deploys fast.
-            </p>
-          </article>
-        </div>
-
-        <div class="spectrum-ribbon panel" aria-hidden="true">
-          <span style="--swatch: oklch(74% 0.23 25)"></span>
-          <span style="--swatch: oklch(82% 0.21 80)"></span>
-          <span style="--swatch: oklch(84% 0.19 128)"></span>
-          <span style="--swatch: oklch(78% 0.16 190)"></span>
-          <span style="--swatch: oklch(76% 0.17 235)"></span>
-          <span style="--swatch: oklch(70% 0.19 310)"></span>
-        </div>
-      </section>
-
-      <section id="ship" class="section developer-notes">
-        <details class="panel">
-          <summary>Developer notes <span>Testing, releases &amp; supported editors</span></summary>
-        <div class="section-heading">
-          <p class="eyebrow">Test And Ship</p>
-          <h2>Test and package the extension</h2>
-        </div>
-
-        <div class="ship-grid">
-          <article class="panel command-panel">
-            <h3>Test locally</h3>
-            <pre><code>bun install
-bun run verify:local
-bun run coverage
-bun run package</code></pre>
-            <p>
-              Tests cover parsing, scanning, docs/package metadata, range strategy, and integration fixtures under the
-              <code>tests/</code> folder, including the native picker helper paths and OKLCH presentation formatting.
-            </p>
-          </article>
-          <article class="panel command-panel">
-            <h3>Release path</h3>
-            <pre><code>bun run changeset
-git tag vX.Y.Z
-git push origin main --tags
-# Then publish the matching GitHub release</code></pre>
-            <p>
-              Site changes on main deploy to Pages. Publishing a matching GitHub release builds the VSIX and triggers
-              store publishing when registry authentication is configured. A main push or tag alone does not update either store.
-            </p>
-          </article>
-        </div>
-
-        <div class="compatibility-grid">
-          <div class="compatibility-card">
-            <strong>VS Code</strong>
-            <span>Primary package target with <code>vsce</code> packaging.</span>
-          </div>
-          <div class="compatibility-card">
-            <strong>Open VSX</strong>
-            <span>Published under <code>shreyam1008.visualise-oklch</code> for open-source VS Code forks.</span>
-          </div>
-          <div class="compatibility-card">
-            <strong>Cursor + Windsurf</strong>
-            <span>Works in editors that follow the VS Code extension model.</span>
-          </div>
-          <div class="compatibility-card">
-            <strong>Maintained by shreyam1008</strong>
-            <span>
-              Source, releases, docs, and GitHub Pages live at
-              <a href="https://github.com/shreyam1008/visualise-oklch">github.com/shreyam1008/visualise-oklch</a>.
-            </span>
-          </div>
-        </div>
-        </details>
-      </section>
-
     </main>
 
     <dialog id="extension-screenshots" class="screenshots-dialog" aria-labelledby="screenshots-title">
@@ -623,32 +360,31 @@ git push origin main --tags
         <h2 id="screenshots-title">Inside the extension</h2>
         <button class="button button-secondary" type="button" data-close-screenshots autofocus aria-label="Close screenshots">Close <span aria-hidden="true">×</span></button>
       </div>
-      <p class="screenshots-intro">Inline previews from 2.1.1 and the picker from 2.1.0. Hover a color value, then choose Open OKLCH picker for independent L/C/H controls.</p>
-        <figure class="extension-showcase panel">
+      <div id="screenshots-track" role="region" aria-label="VS Code screenshots" aria-roledescription="carousel" tabindex="0">
+        <figure>
           <img src="./images/inline-colors.png" width="796" height="575" loading="lazy" decoding="async" alt="Inline OKLCH swatches with the native hover picker and Open OKLCH picker action" />
-          <figcaption><strong>See the color before the code</strong><p>Open <a href="./examples/palette.json" download>the 24-color JSON palette</a> to try inline previews, transparency, and wide-gamut colors. Hover or click a swatch for VS Code’s native picker.</p></figcaption>
+          <figcaption><strong>Inline previews · v2.1.1</strong>Hover over a swatch to open VS Code’s native color picker.</figcaption>
         </figure>
-        <figure class="extension-showcase panel">
+        <figure aria-hidden="true">
           <img src="./images/oklch-picker.png" width="1235" height="800" loading="lazy" decoding="async" alt="Visualise OKLCH custom picker beside the JSON palette, with lightness, chroma, hue, alpha and gamut controls" />
-          <figcaption><strong>Edit with the custom OKLCH picker</strong><p>Hover an <code>oklch(...)</code> value and click <strong>Open OKLCH picker</strong>. Or place the cursor inside a color, then right-click and choose <code>Visualise OKLCH: Edit Color in OKLCH</code>. Adjust independent L/C/H/alpha controls, then Apply color. The extension runs locally with zero runtime dependencies.</p></figcaption>
+          <figcaption><strong>OKLCH picker · v2.1.0</strong>Adjust lightness, chroma, hue and opacity beside your code.</figcaption>
         </figure>
+      </div>
+      <div class="screenshots-controls">
+        <button type="button" data-previous-screenshot aria-controls="screenshots-track" aria-disabled="true"><span aria-hidden="true">←</span> Previous</button>
+        <span role="status" aria-atomic="true" data-screenshot-position>1 of 2</span>
+        <button type="button" data-next-screenshot aria-controls="screenshots-track">Next <span aria-hidden="true">→</span></button>
+      </div>
     </dialog>
 
-
-
     <footer class="footer">
-      <p><a href="https://shreyam1008.com.np/projects/#distribution-visualise-oklch">Install channels and publication status</a></p>
-      <div class="footer-row">
-        <p>Visualise OKLCH by <a href="https://github.com/shreyam1008">Shreyam Adhikari</a>.</p>
-        <p><a href="https://shreyam1008.com.np">shreyam1008.com.np</a></p>
-      </div>
-      <p class="footer-note">
-        Original idea credit:
-        <a href="https://github.com/SwiftlyDaniel/oklch-color-visualiser">SwiftlyDaniel/oklch-color-visualiser</a>.
-      </p>
-      <p class="footer-note">&copy; <span data-current-year></span> Interactive OKLCH guide.</p>
+      <span>&copy; <span data-current-year></span> <a href="https://shreyam1008.com.np">Shreyam Adhikari</a></span>
+      <span>Original idea credit: <a href="https://github.com/SwiftlyDaniel/oklch-color-visualiser">SwiftlyDaniel</a></span>
+      <a id="engine" href="./performance.md">Performance</a>
+      <a id="ship" href="https://github.com/shreyam1008/visualise-oklch/releases">Releases</a>
+      <a href="https://shreyam1008.com.np/projects/#distribution-visualise-oklch">Install channels</a>
     </footer>
 
-    <script src="./app.js?v=3" type="module"></script>
+    <script src="./app.min.js?v=3.1" type="module"></script>
   </body>
 </html>
