@@ -1,8 +1,10 @@
 # Visualise OKLCH
 
-Preview `oklch(...)` colors inline in VS Code. Edit a single color or change one channel across a palette while keeping the other channels, units and spacing.
+See `oklch()` colors beside your code in VS Code. Turn orchid purple into lagoon blue, or shift the hue of a whole palette in one edit.
 
 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch) · [Open VSX](https://open-vsx.org/extension/shreyam1008/visualise-oklch) · [Download VSIX](https://github.com/shreyam1008/visualise-oklch/releases/latest) · [Browser converter](https://visualise-oklch.shreyam1008.com.np/)
+
+![The v3 picker changes orchid purple to cyan beside the original OKLCH palette in VS Code](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/v3.0.0/images/oklch-picker.png)
 
 ## Install or update
 
@@ -12,22 +14,22 @@ For offline installation, download the `.vsix` from [GitHub Releases](https://gi
 
 ## Editing colors
 
-Try this in a CSS file or open the [24-color palette](examples/palette.json).
+Paste these two colors into a CSS file, or open the [24-color palette](examples/palette.json).
 
 ```css
 :root {
-  --brand: oklch(62% 0.20 260);
-  --tint: oklch(90% 0.04 260 / 80%);
+  --orchid: oklch(73% 0.21 320);
+  --tint: oklch(90% 0.04 320 / 80%);
 }
 ```
 
-1. Hover an OKLCH literal and choose **Open OKLCH picker**. You can also place the cursor inside the literal and run **Visualise OKLCH: Edit Color in OKLCH** from the context menu or Command Palette.
-2. Compare **Original** and **Edited** while adjusting lightness, chroma, hue or alpha with the sliders, numeric fields or color plane. Previewing and closing leave the file unchanged.
-3. Choose **Apply color**. Each Apply creates a single undo step in the text editor. If the document changed in the meantime, reopen the picker. Save the file as usual.
+**Try one color.** Hover over the color in `--orchid` and choose **Open OKLCH picker**. Move **Hue** from 320° to 205°. Compare the two swatches. Stripes on the map show colors outside the selected gamut. **Fit to sRGB** reduces chroma until the color fits.
 
-**Change both hues.** Put one cursor in each example color and run **Edit Color in OKLCH**. The first cursor supplies the preview. Set hue to 210 and apply. Both colors now use 210°, keeping their different lightness, chroma and opacity. Only channels that differ from the first color's starting values are set across the selection. Duplicate cursors in one color count once. A hover action always targets just the hovered color.
+**Try both.** Close the picker, put a cursor in each color and run **Visualise OKLCH: Edit Color in OKLCH**. Set hue to 205° and choose **Apply color**. The tint stays pale and 80% opaque. One undo brings both purples back.
 
-**Convert existing CSS.** Select a complete literal or place the cursor inside it and run **Visualise OKLCH: Convert to OKLCH**. This writes directly to the document in one undoable edit. Mix HEX (including alpha), RGB, HSL, HWB and Oklab across cursors. An existing OKLCH literal stays as written. If any cursor has no supported color, the batch is skipped.
+The first cursor supplies the preview. Only the channels you change are applied to the other colors. A hover action always targets one color. Closing the picker without applying leaves the file alone.
+
+**Starting with HEX?** Put a cursor in `#ff6347` and run **Visualise OKLCH: Convert to OKLCH**. You can mix HEX, RGB, HSL, HWB and Oklab across cursors. If any selection is unsupported, the whole batch stays untouched.
 
 ## Picker tools
 
@@ -44,11 +46,7 @@ Choose a swatch in the live CSS preview, or [jump to the converter](https://visu
 
 When native color decorators are enabled, the extension uses VS Code's color provider so you only see one swatch from this extension. Hover or click it for the native color picker. The first presentation is OKLCH, with HEX, RGB and HSL alternatives. Opening the picker or editing alpha alone preserves the source OKLCH channels. Changing RGB uses the native picker's sRGB value. Use the custom editor for independent OKLCH controls.
 
-The screenshots below show inline previews in 2.1.1 and the original picker in 2.1.0. They load from the repository and stay outside the VSIX.
-
-![Inline swatches and Open OKLCH picker action](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/inline-colors.png)
-
-![The custom OKLCH picker beside a JSON palette](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/oklch-picker.png)
+![Inline swatches and the Open OKLCH picker action in v2.1.1](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/b918adc01ccbd333611099bdbf4afd5cab584534/images/inline-colors.png)
 
 ## Compatibility and limits
 
@@ -100,11 +98,11 @@ See the [performance measurements](docs/performance.md) for the baseline, test f
 
 ## Versioning and releases
 
-1. Use Changesets for future version changes. Keep the package version, current [distribution log](docs/distribution-log.md) package row and website `softwareVersion` aligned. While preparing a candidate, label it `vX.Y.Z release candidate` in the site and keep the download URL pointed at the last public release.
-2. Before tagging, finalize the changelog and verify the package and editor checks. A published stable GitHub release with a matching tag triggers [Publish Extension](.github/workflows/publish.yml). A tag alone does not publish. A manual workflow run builds an artifact only.
-3. Confirm the GitHub release includes the versioned VSIX. Update the Git tag URL and version in [product.json](product.json), the Package and GitHub Release rows in the log and the website download URL together. Mark the package as `Released`. Change the visible site label to `vX.Y.Z release`.
-4. Store publishing depends on the corresponding registry credentials. Check each public listing and the deployed website before updating its version, verification date and log entry. See [PUBLISHING.md](PUBLISHING.md) for the workflow and rollback.
-5. Run `bun run verify` after publication. It requires a stable GitHub release with its VSIX, matching Open VSX and Marketplace listings, the live site and the local records. A candidate with older public downloads will fail this check by design.
+[Publishing guide](PUBLISHING.md) · [Changelog](CHANGELOG.md) · [Distribution log](docs/distribution-log.md)
+
+Use Changesets for version changes. Keep the package version, distribution log package row and site `softwareVersion` aligned. During development, label the site preview as a release candidate and keep its download link on the last stable version.
+
+Run `bun run verify:extension` to check GitHub and both stores after publication. Run `bun run verify` once the website and distribution records are up to date too.
 
 ## Credit
 

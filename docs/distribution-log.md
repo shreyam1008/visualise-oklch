@@ -14,7 +14,7 @@ The repository contains a 3.0.0 candidate. The last confirmed public release is 
 
 ### Upgrade check · 22 December 2026
 
-The 3.0.0 VSIX includes the changelog and installation instructions and weighs 93,585 bytes. The package has no runtime dependencies. The [performance measurements](performance.md) cover the editor, picker and homepage.
+The 3.0.0 VSIX includes the changelog and installation instructions and weighs 93,044 bytes. The package has no runtime dependencies. The [performance measurements](performance.md) cover the editor, picker and homepage.
 
 The upgrade test installed the public 2.1.1 VSIX after checking its GitHub digest, set all five preferences across user and workspace settings, then installed 3.0.0 into the same isolated profile. VS Code 1.96.0 and 1.151.1 both loaded the packaged extension, preserved those settings and passed the host checks including a single undo for a two-color conversion. The test does not simulate a store's automatic update service.
 
