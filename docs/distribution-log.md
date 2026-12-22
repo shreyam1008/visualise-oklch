@@ -8,7 +8,7 @@ The downloaded GitHub 3.0.0 VSIX failed the editor check because Bun inlined the
 | --- | --- | --- |
 | Package | 3.0.1 | Released |
 | GitHub Release | 3.0.1 | Live |
-| Product website | 2.1.1 | Live |
+| Product website | 3.0.1 | Live |
 | Open VSX | 3.0.1 | Live, verified via latest API |
 | VS Code Marketplace | 2.1.1 | Live |
 

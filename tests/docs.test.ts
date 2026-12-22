@@ -93,7 +93,7 @@ describe('docs site', () => {
 test('built picker demo contains one page and a working bridge script', () => {
   const demo = readFileSync(resolve(docsRoot, 'picker-demo.html'), 'utf8');
   expect(demo.match(/<main>/g)).toHaveLength(1);
-  expect(demo.match(/<script nonce="site-demo">/g)).toHaveLength(2);
+  expect(demo.match(/<script data-cfasync="false" nonce="site-demo">/g)).toHaveLength(2);
   expect(demo).toContain('window.acquireVsCodeApi');
   expect(demo).not.toContain('{{nonce}}');
 });
@@ -118,6 +118,7 @@ test('site loads the converter once and keeps its controls, labels and anchors c
       }
       if (element.tagName === 'script' && element.getAttribute('src')?.split('?')[0] === './app.min.js') {
         expect(element.getAttribute('type')).toBe('module');
+        expect(element.getAttribute('data-cfasync')).toBe('false');
         appScripts++;
       }
     },

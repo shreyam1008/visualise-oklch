@@ -57,7 +57,7 @@ const html = pickerHtml(`${import.meta.dir}/../media/picker.html`, '', 'demo-cli
  .replace('<body>', () => '<body>' + navigation)
  .replace('<h1>OKLCH Color</h1>', '<h1>Picker demo</h1>')
  .replaceAll('in this workspace', 'until reload')
- .replace('<script nonce="site-demo" src="demo-client.js"></script>', () => `<script nonce="site-demo">${bridge}</script><script nonce="site-demo">${client}</script>`)
+ .replace('<script nonce="site-demo" src="demo-client.js"></script>', () => `<script data-cfasync="false" nonce="site-demo">${bridge}</script><script data-cfasync="false" nonce="site-demo">${client}</script>`)
  .replaceAll('Changes preview here. Apply writes one undoable edit.', 'Apply updates the original swatch for this demo only.')
  .replaceAll('Reset to the document color.', 'Reset to the original swatch.');
 await Bun.write('./docs/picker-demo.html', html);
