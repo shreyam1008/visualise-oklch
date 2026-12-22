@@ -73,6 +73,12 @@ Build with `bun run build:site` and serve `site-dist/` on loopback. Run Lighthou
 
 The standalone demo and error page each scored 100 in performance, accessibility and best practices on desktop and mobile. Both intentionally use `noindex`. SEO scored 54 for the demo and 66 for the error template. The demo's restricted content security policy also prevented Lighthouse from fetching robots.txt from that page. The root audit could fetch it.
 
+### Live homepage · 22 December 2026
+
+A Lighthouse 13.9.1 run against the deployed 3.0.1 homepage on each preset scored 100 for performance, accessibility and SEO, and 81 for best practices. Largest contentful paint was 0.9 s on mobile and 0.3 s on desktop. Both recorded 0 ms total blocking time and zero layout shift. These single lab runs do not measure real visitor sessions.
+
+Lighthouse attributed the best practices deduction to deprecated browser APIs in Cloudflare’s injected challenge script at `/cdn-cgi/challenge-platform/scripts/jsd/main.js`. The same site served locally scored 100 for best practices. The production picker was also checked interactively. Changing the hue to 205° and opening the converter preserved all four OKLCH channels.
+
 ## Package
 
 The [2.1.1 VSIX](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1) was 1,073,957 bytes. The 3.0.1 package includes the changelog and is 93,081 bytes, down 91.3%. The README loads its two screenshots from a pinned repository revision, so viewing those screenshots requires network access. Color processing works offline. Combined production JavaScript grew from 32,732 to 34,619 bytes. CI checks a 35 KiB JavaScript limit and a 100 KiB VSIX limit. These budgets cover the emitted bundles and compressed package respectively.

@@ -2,6 +2,8 @@
 
 ## Version 3.0.1 · 22 December 2026
 
+[3.0.1](https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1) is available on GitHub, Open VSX and the VS Code Marketplace. Install 3.0.1 if you downloaded the earlier 3.0.0 package.
+
 The downloaded GitHub 3.0.0 VSIX failed the editor check because Bun inlined the checkout path for the picker HTML. Version 3.0.1 uses the VS Code extension install directory and adds a packaging check for absolute build paths.
 
 | Channel | Version | Status |
@@ -10,11 +12,17 @@ The downloaded GitHub 3.0.0 VSIX failed the editor check because Bun inlined the
 | GitHub Release | 3.0.1 | Live |
 | Product website | 3.0.1 | Live |
 | Open VSX | 3.0.1 | Live, verified via latest API |
-| VS Code Marketplace | 2.1.1 | Live |
+| VS Code Marketplace | 3.0.1 | Live, public listing verified |
 
 ### Upgrade check · 22 December 2026
 
-Version 3.0.1 weighs 93,081 bytes. The release checks use the public 2.1.1 VSIX and isolated VS Code 1.96.0 and 1.151.1 profiles with user and workspace settings. The [GitHub download](https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1) passed the installed upgrade checks on both versions. SHA-256 `ed99e53b6f9912b4fc99b8e595532124d4153f427b94cd87dd8871faf3db9072`. See the [publishing guide](../PUBLISHING.md) and [performance measurements](performance.md).
+Version 3.0.1 weighs 93,081 bytes. The release checks use the public 2.1.1 VSIX and isolated VS Code 1.96.0 and 1.151.1 profiles with user and workspace settings. The [GitHub download](https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1) passed the installed upgrade checks on both versions. SHA-256 `ed99e53b6f9912b4fc99b8e595532124d4153f427b94cd87dd8871faf3db9072`. The [Open VSX download](https://open-vsx.org/extension/shreyam1008/visualise-oklch) matched the GitHub SHA-256. An additional upgrade from 3.0.0 to 3.0.1 restored the custom picker on both supported test versions.
+
+[GitHub Actions](https://github.com/shreyam1008/visualise-oklch/actions/runs/51050361588) published the VSIX to Open VSX. The same verified archive was uploaded through the Microsoft publisher dashboard. The [public Marketplace listing](https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch) showed 3.0.1, the palette example and the new picker screenshot after validation. The earlier 3.0.0 build was never submitted to Microsoft.
+
+The [live site](https://visualise-oklch.shreyam1008.com.np/) keeps the color-reactive background and swipeable CSS preview. Cloudflare Rocket Loader rewrote the demo scripts and prevented the picker from starting with its content security policy. Both the converter and demo now opt out of that rewrite. The live picker-to-converter link preserved hue and alpha in a browser check.
+
+See the [publishing guide](../PUBLISHING.md) and [performance measurements](performance.md).
 
 ## Historical entries
 
