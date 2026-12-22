@@ -39,6 +39,20 @@ test('the checked-in website, package and recorded download agree', async () => 
   await verifyDistribution({ live: false });
 });
 
+test('extension checks verify the real release and both stores independently of the website', async () => {
+  const options = { ...candidate, extensionOnly: true };
+  const urls = [];
+  await verifyDistribution({ ...options, fetcher: url => {
+    urls.push(new URL(url).hostname);
+    return fixtureFetch()(url);
+  } });
+  expect(urls.toSorted()).toEqual(['api.github.com', 'marketplace.visualstudio.com', 'open-vsx.org']);
+  await expect(verifyDistribution({ ...options, live: false })).rejects.toThrow('live registry checks');
+  await expect(verifyDistribution({ ...options, fetcher: fixtureFetch({
+    github: { assets: [] }, ovsx: { version: '0.0.1' }, marketplace: '{"VersionValue":"0.0.1"}',
+  }) })).rejects.toThrow(/VSIX asset[\s\S]*Open VSX[\s\S]*Marketplace/u);
+});
+
 test('a candidate keeps the real download link and cannot pass the publication gate', async () => {
   await verifyDistribution({ ...candidate, live: false });
   await expect(verifyDistribution({ ...candidate, fetcher: fixtureFetch() })).rejects.toThrow('site release link');

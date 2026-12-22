@@ -1,76 +1,46 @@
-# Publishing And Listing Updates
+# Updating Visualise OKLCH
 
-This repo publishes the extension, the GitHub Pages site, and the Open VSX listing from the same source of truth.
+One VSIX updates the existing extension `shreyam1008.visualise-oklch` on GitHub, Open VSX and the Visual Studio Marketplace. The website deploys separately from `main` on [Cloudflare Pages](docs/cloudflare-hosting.md). A site edit needs no extension release.
 
-## What controls what
+## Prepare the package
 
-- `icon.png`: extension/store icon used by the packaged extension and Open VSX.
-- `README.md`: main listing content shown on Open VSX and GitHub.
-- `package.json`: version, publisher, description, homepage, and packaged metadata.
-- `docs/`: GitHub Pages site content; the workflow publishes it at the Pages root.
-- `scripts/prepare-pages.mjs`: creates the root artifact and rewrites canonical metadata from `actions/configure-pages` output so legacy and custom-domain deployments stay valid.
+Use the Node and Bun versions in `.nvmrc` and `.bun-version`. Set a new stable version in `package.json` with Changesets. Update `CHANGELOG.md`, the listing in `README.md` and the [local release records](README.md#versioning-and-releases). Keep the actual public versions in `product.json` until each channel is verified.
 
-## Standard update flow
+Run these checks on Linux from the repository root. The release script uses Bash, Git, jq, unzip, cmp and sha256sum. It pins the listing links to the release tag and uses the commit timestamp for reproducible archives. Run it again after committing any changes.
 
-1. Update the public assets and copy:
-   - refresh `icon.png` if the store icon changes
-   - update `README.md` for listing text
-   - update `docs/` if the website changes
-   - bump `package.json` version
-   - add a short entry to `CHANGELOG.md`
-2. Run verification:
-
-```bash
-bun run verify
+```sh
+bun install --frozen-lockfile
+bun run verify:local
 bun run coverage
+bash scripts/package-release.sh
+version=$(node -p "require('./package.json').version")
+asset="visualise-oklch-$version.vsix"
 ```
 
-3. Build a local package:
+Download the previous stable VSIX from [Releases](https://github.com/shreyam1008/visualise-oklch/releases) and compare its SHA-256 with the GitHub asset digest. Before publication, exercise an upgrade in isolated VS Code profiles. Pass the original VSIX first and the new package second.
 
-```bash
-bunx @vscode/vsce package --no-dependencies --out visualise-oklch-$(node -p "require('./package.json').version").vsix
+```sh
+xvfb-run -a node scripts/test-upgrade.mjs /path/to/previous.vsix "$asset" 1.96.0 stable
 ```
 
-4. Push `main`, create the matching `vX.Y.Z` tag, and publish a GitHub release from that tag:
+Check that the picker opens, the new commands work and saved settings survive. For an individual manual install use **Extensions: Install from VSIX…** in a test profile. VS Code [disables automatic updates by default](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix) for manual installs.
 
-```bash
-git push origin main
-git tag vX.Y.Z
-git push origin vX.Y.Z
-```
+## Publish one stable release
 
-Publishing the GitHub release triggers the registry workflow once. It verifies that the release tag exactly matches `package.json`, packages the VSIX, attaches it to the release, and publishes only to registries whose repository token is configured. A manual workflow run packages an artifact but does not publish to either registry.
+1. Review the committed revision and push the release branch. Merging to `main` can deploy pending website changes. To release the extension separately, tag the reviewed branch commit directly.
+2. Push a matching `vX.Y.Z` tag. Publish a stable GitHub release for that tag with user-facing notes and no attached VSIX. A tag push alone leaves the stores unchanged. A manual [Publish Extension](.github/workflows/publish.yml) run only builds an artifact. The workflow skips prereleases.
+3. Check the workflow and GitHub asset digest. The workflow runs local checks, builds the package once, verifies its identity, runtime files and size, then attaches it to GitHub. It refuses to overwrite an existing asset. Verify the downloaded VSIX against the GitHub digest before a manual upload.
+4. Check both stores independently. The workflow submits the same VSIX to Open VSX when `OVSX_PAT` is configured and to the Marketplace when `VSCE_PAT` is configured. An absent credential produces a warning. Keep credentials out of source, chat and logs.
+5. For a manual Marketplace update, sign in to [Manage publishers](https://marketplace.visualstudio.com/manage/publishers/shreyam1008). Select **Update** on the existing **Visualise OKLCH** extension and upload the verified GitHub asset. Wait for validation. Check the [public Marketplace version](https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch) and the [Open VSX latest API](https://open-vsx.org/api/shreyam1008/visualise-oklch/latest). An accepted upload can take time to appear publicly.
 
-The `shreyam1008` Visual Studio Marketplace publisher exists. The signed-in web dashboard can upload the matching versioned VSIX directly; the unattended alternative is a Marketplace PAT stored as the repository `VSCE_PAT` secret. Open VSX automation separately needs `OVSX_PAT`. No repository registry secrets were configured when checked on 7 September 2026. Never commit or paste tokens into source or chat.
+For a failed store submission, use [Publish Released VSIX to Store](.github/workflows/retry-store-publish.yml) with the existing tag and the affected registry once authentication is available. It checks the published asset digest and identity and skips duplicate versions. Keep the original release asset in place.
 
-## Rollback
+## Record and verify
 
-- A published extension version is immutable. Fix a bad release with a new patch version; do not reuse its tag or overwrite its VSIX.
-- Keep the last known-good VSIX and changelog entry available from its GitHub release.
-- For a website-only failure, follow `docs/domain-release.md` and restore the legacy Pages URL. Do not republish an old extension merely to roll back the website.
+Run `bun run verify:extension` to check the stable GitHub VSIX, Open VSX and Marketplace against `package.json` while the website stays on its own schedule. This command reports every channel still waiting for the new version.
 
-## Notes
+After confirming the GitHub asset, update the Git tag record in [product.json](product.json), the package and GitHub rows in the [distribution log](docs/distribution-log.md), and the local site download link and release label together. Record each store and the production website separately when verified. Run `bun run verify` once all channels are live at the new version. It checks the deployed website as well as both stores and the GitHub release.
 
-- Open VSX listing refreshes only when a new extension version is published.
-- If the icon on Open VSX still looks old, check that `package.json` points to `icon.png`, then publish a new version.
-- GitHub Pages deploys automatically when site files on `main` change.
-- Store updates are separate from a GitHub push. Installed clients receive newer store versions according to their extension auto-update settings, only after the version is published to the store they use.
-- The custom domain is **live; verified 6 September 2026 UTC**. Re-run the checks in `docs/domain-release.md` after any Pages or DNS change.
-# Authentication audit — 7 September 2026
+For an extension regression, keep the last known-good VSIX available and release a new patch with the fix. Never reuse a published version or replace its archive. For website issues, revert the website change or restore the previous Cloudflare deployment independently.
 
-To finish or retry an already-published release, run **Publish Released VSIX to Store** from Actions with `release_tag=v2.1.0` and either `marketplace` or `openvsx`. It requires that registry's configured secret, downloads the existing GitHub release asset, checks its GitHub SHA-256 digest and package identity/version, and publishes those exact bytes. It never rebuilds or replaces the release asset. Duplicate versions are skipped; check the public listing after registry validation. This workflow is committed but not authenticated until the owner authorizes the required secret setup.
-
-Both public registries currently serve 2.0.5; GitHub has released 2.1.0. Repository publishing secrets are not configured. Release jobs now upload the same built VSIX to each authenticated registry and explicitly warn if authentication is absent. A green artifact build is not a successful store publication.
-
-For future unattended publishing, authorize a publisher identity once, then publish matching GitHub releases. Do not publish every main commit. Microsoft now recommends [Entra workload identity publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace); global Azure DevOps PATs retire on 1 December 2026. Tenant/identity setup and publisher membership are owner-controlled prerequisites, not configured here. The existing VSCE_PAT lane is a transitional option, not the long-term recommendation.
-
-Open VSX [merged trusted publishing support](https://github.com/eclipse-openvsx/openvsx/pull/2000) on 21 August 2026. The live signed-in settings inspected on 7 September did not expose a Trusted Publishers tab; merged server code is not proof this account can use the feature. Confirm production availability and narrowly bind repository/workflow/extension before replacing the existing OVSX_PAT lane. Never store tokens in Git or this document.
-# Current status — 8 September 2026
-
-Open VSX 2.1.0 is live, confirmed by the anonymous version/latest API and publisher dashboard. `OVSX_PAT` is configured as a GitHub Actions repository secret; the superseded setup token was revoked. The [verified-release publishing run](https://github.com/shreyam1008/visualise-oklch/actions/runs/34187671875) succeeded. Future published matching GitHub releases now have Open VSX authentication, and the manual retry workflow can publish an existing release asset.
-
-Marketplace 2.1.0 is also live after owner upload and Microsoft validation, confirmed from its anonymous public listing on 8 September. Marketplace automation remains pending: no `VSCE_PAT` or federated publisher identity is configured. The earlier authentication audit below is historical; store versions are now aligned, but authentication is configured only for Open VSX.
-
-## 2.1.1 listing and hover release — 12 September 2026
-
-GitHub, Open VSX, and Marketplace now serve 2.1.1. GitHub Actions published Open VSX, and the authenticated Marketplace dashboard accepted the same release VSIX. Browser file upload works with the current tooling. No Marketplace PAT or federated identity was added. The public listings include the hover action and real screenshots. See docs/distribution-log.md for the asset digest and validation evidence.
+The [distribution log](docs/distribution-log.md) covers earlier releases, including the 2.1.1 manual Marketplace upload and automated Open VSX submission.

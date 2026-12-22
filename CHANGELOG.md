@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## 3.0.0 · Release candidate
+## 3.0.0
+
+Requires VS Code 1.96 or later. Existing settings and commands carry over from 2.1.1.
 
 ### Editing
 
@@ -20,7 +22,7 @@ All notable changes to this project will be documented in this file.
 
 ### Browser tools
 
-- Open directly in the six-format converter. Share a color by link, check contrast, switch the map between sRGB and Display P3, and export CSS or Tailwind v4 scales.
+- Pick a swatch in the live CSS preview to open it in the six-format converter. Share a color by link, check contrast, switch the map between sRGB and Display P3, and export CSS or Tailwind v4 scales.
 - Keep the map usable without workers. Block stale copies during invalid edits. Try the same picker in the standalone demo and bring the result back into the converter.
 
 ### Development

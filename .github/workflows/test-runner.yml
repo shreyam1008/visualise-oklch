@@ -35,10 +35,8 @@ jobs:
           bun run build:site
           git diff --exit-code -- docs/color-tools.js docs/app.min.js docs/picker-demo.html
 
-      - name: Enforce package budgets
-        run: |
-          bunx @vscode/vsce package --no-dependencies --out check.vsix
-          bun run check:size check.vsix
+      - name: Check release package contents and budgets
+        run: bash scripts/package-release.sh
 
       - name: Exercise minimum and stable VS Code
         run: xvfb-run -a node scripts/test-editor.mjs 1.96.0 stable

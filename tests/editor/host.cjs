@@ -14,7 +14,16 @@ async function waitFor(predicate, reason) {
   assert.fail(reason);
 }
 
-const pickerOpen = () => window.tabGroups.all.some(group => group.tabs.some(tab => tab.input instanceof vscode.TabInputWebview));
+const pickerTab = () => window.tabGroups.all.flatMap(group => group.tabs)
+  .find(tab => tab.input instanceof vscode.TabInputWebview && tab.label === 'OKLCH Color');
+
+async function undoOnce(document, content) {
+  // VS Code routes undo to the focused control, including non-editor inputs.
+  await execute('workbench.action.focusActiveEditorGroup');
+  assert.equal(window.activeTextEditor?.document, document, 'Undo must target the edited document');
+  await execute('undo');
+  await waitFor(() => document.getText() === content, 'One undo must restore the entire document');
+}
 
 async function checkProviders(document, first, count, metrics) {
   const detect = () => execute('vscode.executeDocumentColorProvider', document.uri);
@@ -58,10 +67,9 @@ async function checkEdits(editor, content, count, { detect, target, match }, met
     assert.equal(document.getText(next.range), changed);
     if (i === 0) {
       await execute('visualiseOklch.editColor', target);
-      assert.equal(pickerOpen(), false, 'Stale hover must not open the picker');
+      assert.equal(pickerTab(), undefined, 'Stale hover must not open the picker');
     }
-    await execute('undo');
-    await waitFor(() => document.getText() === content, 'One undo should restore the original document');
+    await undoOnce(document, content);
     const restored = (await detect()).find(item => item.range.start.line === 1);
     assert.ok(restored.range.isEqual(match.range));
   }
@@ -93,7 +101,11 @@ async function checkSplitAndFallback(editor, content, metrics) {
   await waitFor(() => !workspace.getConfiguration('editor').get('colorDecorators'), 'Fallback mode did not start');
   split.selection = new vscode.Selection(last.start.translate(0, 5), last.start.translate(0, 5));
   await execute('visualiseOklch.editColor');
-  await waitFor(pickerOpen, 'The OKLCH picker should open beside the editor');
+  await waitFor(pickerTab, 'The OKLCH picker should open beside the editor');
+  // A newly opened webview can take focus after the next text editor opens.
+  // Finish this scenario before sending a global undo in the conversion test.
+  assert.ok(await window.tabGroups.close(pickerTab()));
+  await waitFor(() => !pickerTab(), 'The picker should close without making an edit');
   assert.equal(document.getText(), content);
 }
 
@@ -114,8 +126,7 @@ async function checkMultiSelection() {
   assert.deepEqual(colors.map(({ color }) =>
     [color.red, color.green, color.blue].map(channel => Math.round(channel * 255))
   ), [[0, 0, 255], [255, 0, 0]]);
-  await execute('undo');
-  await waitFor(() => document.getText() === content, 'One undo must restore both selected colors');
+  await undoOnce(document, content);
 }
 
 async function run() {

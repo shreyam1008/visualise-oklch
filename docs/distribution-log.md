@@ -12,9 +12,13 @@ The repository contains a 3.0.0 candidate. The last confirmed public release is 
 | Open VSX | 2.1.1 | Live |
 | VS Code Marketplace | 2.1.1 | Live |
 
-The candidate adds multi-color edits and token tools while keeping the runtime dependency-free. The homepage update on 22 December brought back the interactive code preview and shortened the guide. The rebuilt 91,880-byte VSIX installed in isolated VS Code 1.96.0 and 1.151.1 profiles. See the [performance measurements](performance.md) for the tradeoffs and test scope. Before release, check the native and custom pickers on target displays, confirm store image rendering and finalize the candidate labels.
+### Upgrade check · 22 December 2026
 
-Use `bun run verify:local` before packaging. Once a public release and its VSIX exist, update the GitHub record, download URL and visible label together. Update each remaining record only after confirming its public version. Run `bun run verify` when all channels agree. See the [release checklist](../README.md#versioning-and-releases).
+The 3.0.0 VSIX includes the changelog and installation instructions and weighs 93,585 bytes. The package has no runtime dependencies. The [performance measurements](performance.md) cover the editor, picker and homepage.
+
+The upgrade test installed the public 2.1.1 VSIX after checking its GitHub digest, set all five preferences across user and workspace settings, then installed 3.0.0 into the same isolated profile. VS Code 1.96.0 and 1.151.1 both loaded the packaged extension, preserved those settings and passed the host checks including a single undo for a two-color conversion. The test does not simulate a store's automatic update service.
+
+All public channels still reported 2.1.1 on 22 December. The GitHub release workflow has Open VSX authentication. Marketplace needs a separate publisher upload. Use [the publishing steps](../PUBLISHING.md) to release the verified commit. Run `bun run verify:extension` after the GitHub asset and both store listings appear. Update each public record only when confirmed. The website can deploy separately, with `bun run verify` checking the combined release once all channels match.
 
 ## Historical entries
 

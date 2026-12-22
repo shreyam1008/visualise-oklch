@@ -2,9 +2,13 @@
 
 Preview `oklch(...)` colors inline in VS Code. Edit a single color or change one channel across a palette while keeping the other channels, units and spacing.
 
-**Version 3.0.0 is a release candidate.** The [last published VSIX](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1) is 2.1.1. For the new editing and conversion commands, build the candidate using the [development instructions](#development).
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch) · [Open VSX](https://open-vsx.org/extension/shreyam1008/visualise-oklch) · [Download VSIX](https://github.com/shreyam1008/visualise-oklch/releases/latest) · [Browser converter](https://visualise-oklch.shreyam1008.com.np/)
 
-[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch) · [Open VSX](https://open-vsx.org/extension/shreyam1008/visualise-oklch) · [Browser converter and guide](https://visualise-oklch.shreyam1008.com.np/) · [Distribution tracker](https://shreyam1008.com.np/projects/#distribution-visualise-oklch)
+## Install or update
+
+In VS Code, open **Extensions**, search for `@id:shreyam1008.visualise-oklch` and choose **Install** or **Update**. If you already have the extension, your settings carry over.
+
+For offline installation, download the `.vsix` from [GitHub Releases](https://github.com/shreyam1008/visualise-oklch/releases). Run **Extensions: Install from VSIX…** in the Command Palette and select the file. VS Code [disables automatic updates](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix) by default for extensions installed this way. You can enable **Auto Update** on the extension page.
 
 ## Editing colors
 
@@ -97,7 +101,7 @@ See the [performance measurements](docs/performance.md) for the baseline, test f
 ## Versioning and releases
 
 1. Use Changesets for future version changes. Keep the package version, current [distribution log](docs/distribution-log.md) package row and website `softwareVersion` aligned. While preparing a candidate, label it `vX.Y.Z release candidate` in the site and keep the download URL pointed at the last public release.
-2. Before tagging, finalize the changelog and remove the candidate notice from the listing README. Verify the package and editor checks. A published GitHub release with a matching tag triggers [Publish Extension](.github/workflows/publish.yml). A tag alone does not publish. A manual workflow run builds an artifact only.
+2. Before tagging, finalize the changelog and verify the package and editor checks. A published stable GitHub release with a matching tag triggers [Publish Extension](.github/workflows/publish.yml). A tag alone does not publish. A manual workflow run builds an artifact only.
 3. Confirm the GitHub release includes the versioned VSIX. Update the Git tag URL and version in [product.json](product.json), the Package and GitHub Release rows in the log and the website download URL together. Mark the package as `Released`. Change the visible site label to `vX.Y.Z release`.
 4. Store publishing depends on the corresponding registry credentials. Check each public listing and the deployed website before updating its version, verification date and log entry. See [PUBLISHING.md](PUBLISHING.md) for the workflow and rollback.
 5. Run `bun run verify` after publication. It requires a stable GitHub release with its VSIX, matching Open VSX and Marketplace listings, the live site and the local records. A candidate with older public downloads will fail this check by design.

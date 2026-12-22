@@ -75,4 +75,4 @@ The standalone demo and error page each scored 100 in performance, accessibility
 
 ## Package
 
-The [last published VSIX](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1) was 1,073,957 bytes. The candidate is 91,880 bytes, down 91.4%. The README loads its two screenshots from a pinned repository revision, so viewing those screenshots requires network access. Color processing works offline. Combined production JavaScript grew from 32,732 to 34,701 bytes. CI checks a 35 KiB JavaScript limit and a 100 KiB VSIX limit. These budgets cover the emitted bundles and compressed package respectively.
+The [2.1.1 VSIX](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1) was 1,073,957 bytes. The 3.0.0 package includes the changelog and is 93,585 bytes, down 91.3%. The README loads its two screenshots from a pinned repository revision, so viewing those screenshots requires network access. Color processing works offline. Combined production JavaScript grew from 32,732 to 34,701 bytes. CI checks a 35 KiB JavaScript limit and a 100 KiB VSIX limit. These budgets cover the emitted bundles and compressed package respectively.

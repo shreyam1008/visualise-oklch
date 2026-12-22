@@ -62,12 +62,17 @@ function checkRecords(product, expected, site, log, live) {
 }
 
 export async function verifyDistribution({
-  live = true, fetcher = fetch, records, site = read('docs/index.html'), log = read('docs/distribution-log.md'),
+  live = true, extensionOnly = false, fetcher = fetch, records, site, log,
 } = {}) {
   const pkg = JSON.parse(read('package.json'));
   const product = records ?? JSON.parse(read('product.json'));
   const expected = pkg.version;
-  checkRecords(product, expected, site, log, live);
+  if (extensionOnly && !live) throw new Error('Extension publication requires live registry checks');
+  // Registry validation and website deployment can finish at different times.
+  // Check the public extension directly before updating any distribution records.
+  if (!extensionOnly) {
+    checkRecords(product, expected, site ?? read('docs/index.html'), log ?? read('docs/distribution-log.md'), live);
+  }
   if (!live) return;
   async function get(url, json = false) {
     const requestUrl = new URL(url);
@@ -93,7 +98,7 @@ export async function verifyDistribution({
       const listing = product.distributions.find(item => item.channel === 'Visual Studio Marketplace');
       assertVersion('Marketplace public listing', marketplaceVersion(await get(listing.url)), expected);
     })(),
-    (async () => checkSite(await get(product.canonicalUrl), expected, product))(),
+    extensionOnly ? undefined : get(product.canonicalUrl).then(html => checkSite(html, expected, product)),
   ]);
   const failures = results.filter(result => result.status === 'rejected');
   if (failures.length > 0) throw new AggregateError(failures.map(result => result.reason), failures.map(result => result.reason.message).join('\n'));
@@ -101,8 +106,11 @@ export async function verifyDistribution({
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    await verifyDistribution({ live: !process.argv.includes('--local') });
-    console.log(`Distribution verification passed (${process.argv.includes('--local') ? 'local records' : 'local records and all public channels'}).`);
+    const live = !process.argv.includes('--local');
+    const extensionOnly = process.argv.includes('--extension');
+    await verifyDistribution({ live, extensionOnly });
+    const scope = extensionOnly ? 'GitHub VSIX and both stores' : live ? 'local records and all public channels' : 'local records';
+    console.log(`Distribution verification passed (${scope}).`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

@@ -21,10 +21,14 @@ for (const version of versions.length > 0 ? versions : ['stable']) {
     }));
     await runTests({
       version,
-      cachePath: join(output, 'editor-cache'),
+      cachePath: process.env.OKLCH_EDITOR_CACHE || join(output, 'editor-cache'),
       extensionDevelopmentPath: root,
       extensionTestsPath: join(root, 'tests', 'editor', 'host.cjs'),
-      extensionTestsEnv: { OKLCH_TEST_FOLDER: folder },
+      extensionTestsEnv: {
+        OKLCH_TEST_FOLDER: folder,
+        ...(process.platform === 'linux' && process.env.DISPLAY
+          ? { WAYLAND_DISPLAY: undefined, XDG_SESSION_TYPE: 'x11' } : {}),
+      },
       launchArgs: [
         folder, '--disable-extensions', '--disable-telemetry', '--disable-gpu',
         `--user-data-dir=${userData}`,

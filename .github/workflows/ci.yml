@@ -28,8 +28,8 @@ jobs:
       - name: Generate coverage
         run: bun run coverage
 
-      - name: Package extension
-        run: bunx @vscode/vsce package --no-dependencies
+      - name: Check release package contents and budgets
+        run: bash scripts/package-release.sh
 
       - name: Upload VSIX artifact
         uses: actions/upload-artifact@v4

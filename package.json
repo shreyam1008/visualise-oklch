@@ -173,6 +173,7 @@
     "verify": "bun run verify:local && bun run verify:distribution",
     "verify:local": "bun run verify:distribution:local && bun run lint && bun run typecheck && bun run typecheck:compat && bun run test && bun run build:prod",
     "verify:distribution": "node scripts/verify-distribution.mjs",
+    "verify:extension": "node scripts/verify-distribution.mjs --extension",
     "verify:distribution:local": "node scripts/verify-distribution.mjs --local",
     "version-packages": "changeset version",
     "vscode:prepublish": "bun run build:prod",

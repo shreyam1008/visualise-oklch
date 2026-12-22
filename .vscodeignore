@@ -23,7 +23,7 @@ index.html
 **/tsconfig.json
 PUBLISHING.md
 bun.lock
-CHANGELOG.md
+product.json
 .artifacts/**
 images/**
 out/**

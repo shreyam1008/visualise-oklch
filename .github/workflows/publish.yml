@@ -11,76 +11,78 @@ permissions:
 
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
     runs-on: ubuntu-latest
     concurrency:
       group: publish-${{ github.event.release.tag_name || github.sha }}
       cancel-in-progress: false
-    env:
-      OVSX_PAT: ${{ secrets.OVSX_PAT }}
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Verify
-        run: bun run verify:local
-
-      - name: Read version
-        id: version
-        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Verify release tag matches package version
-        if: github.event_name == 'release'
+      - name: Check release version
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-          PACKAGE_VERSION: ${{ steps.version.outputs.value }}
         run: |
-          test "$RELEASE_TAG" = "v$PACKAGE_VERSION" || {
-            echo "Release tag $RELEASE_TAG does not match package version v$PACKAGE_VERSION" >&2
+          version="$(node -p "require('./package.json').version")"
+          if [[ "$GITHUB_EVENT_NAME" == release && "$RELEASE_TAG" != "v$version" ]]; then
+            echo "Release tag $RELEASE_TAG does not match package version v$version" >&2
             exit 1
-          }
+          fi
+          echo "ASSET=visualise-oklch-$version.vsix" >> "$GITHUB_ENV"
 
-      - name: Package extension
-        run: bunx @vscode/vsce package --no-dependencies --out visualise-oklch-${{ steps.version.outputs.value }}.vsix
+      - run: bun install --frozen-lockfile
+      - run: bun run verify:local
+      - run: bash scripts/package-release.sh
 
       - name: Upload VSIX artifact
         uses: actions/upload-artifact@v4
         with:
           name: visualise-oklch-vsix
-          path: visualise-oklch-${{ steps.version.outputs.value }}.vsix
+          path: ${{ env.ASSET }}
+          if-no-files-found: error
 
-      - name: Attach VSIX to GitHub release
+      - name: Attach VSIX without replacing an existing asset
+        id: attach
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
-        with:
-          files: visualise-oklch-${{ steps.version.outputs.value }}.vsix
-
-      - name: Publish to VS Code Marketplace
-        if: github.event_name == 'release' && env.VSCE_PAT != ''
-        run: bunx @vscode/vsce publish --packagePath visualise-oklch-${{ steps.version.outputs.value }}.vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$RELEASE_TAG" "$ASSET"
+          digest="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" | jq -er --arg name "$ASSET" '.assets[] | select(.name == $name) | .digest')"
+          [[ "$digest" == "sha256:$(sha256sum "$ASSET" | cut -d' ' -f1)" ]]
+          echo "GitHub released $ASSET ($digest)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish to Open VSX Registry
-        if: github.event_name == 'release' && env.OVSX_PAT != ''
-        run: bunx ovsx publish visualise-oklch-${{ steps.version.outputs.value }}.vsix
-
-      - name: Report registry authentication gaps
-        if: always() && github.event_name == 'release'
+        if: steps.attach.outcome == 'success'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          if [ -z "$VSCE_PAT" ]; then
-            echo '::warning::Marketplace was NOT published: VSCE_PAT is not configured.'
-            echo '- Marketplace: NOT published (missing authentication).' >> "$GITHUB_STEP_SUMMARY"
+          if [[ -z "$OVSX_PAT" ]]; then
+            echo '::warning::Open VSX was NOT published. OVSX_PAT is missing.'
+            echo 'Open VSX requires a manual upload or retry.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          if [ -z "$OVSX_PAT" ]; then
-            echo '::warning::Open VSX was NOT published: OVSX_PAT is not configured.'
-            echo '- Open VSX: NOT published (missing authentication).' >> "$GITHUB_STEP_SUMMARY"
+          bunx ovsx publish "$ASSET"
+          echo 'Submitted to Open VSX. Verify the public version.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to VS Code Marketplace
+        if: "!cancelled() && steps.attach.outcome == 'success'"
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [[ -z "$VSCE_PAT" ]]; then
+            echo '::warning::Marketplace was NOT published. VSCE_PAT is missing.'
+            echo 'Marketplace requires a manual upload or retry.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          echo 'A GitHub release asset is not evidence of a store update. Verify each public listing version.' >> "$GITHUB_STEP_SUMMARY"
+          bunx @vscode/vsce publish --packagePath "$ASSET"
+          echo 'Submitted to Marketplace. Verify the public version.' >> "$GITHUB_STEP_SUMMARY"
