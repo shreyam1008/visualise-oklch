@@ -102,7 +102,17 @@ Choose **Extensions: Install from VSIX…** in a test profile and select the gen
 | `bun run build:site` | Minifies `docs/app.js`, rebuilds the shared color tools and picker demo, then prepares `site-dist/`. Commit regenerated files in `docs/` with their sources. |
 | `bun run check:size` | Checks the 35 KiB combined production JavaScript budget. Pass the VSIX path to check its 100 KiB budget too. |
 
-See the [roadmap](docs/roadmap.md) for the proposed color checks and the [performance measurements](docs/performance.md) for the baseline, test fixtures and results.
+See the [performance measurements](docs/performance.md) for the baseline, test fixtures and results.
+
+## Roadmap
+
+Three ideas for the VS Code picker, in order of priority.
+
+1. Preview text contrast before and after a color edit.
+2. Check the same CSS variables in light and dark themes.
+3. Suggest the nearest shade that passes, with a preview and one-step undo.
+
+[Design notes](docs/roadmap.md) · [Website roadmap](https://visualise-oklch.shreyam1008.com.np/extension/#roadmap)
 
 ## Versioning and releases
 

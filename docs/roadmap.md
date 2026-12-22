@@ -1,4 +1,12 @@
-# What will this color edit break?
+# Visualise OKLCH roadmap
+
+**Next** · Preview contrast before applying a color edit.
+
+**Then** · Check paired CSS variables in light and dark themes.
+
+**Later** · Preview a suggested shade and undo the change in one step.
+
+## What will this color edit break?
 
 Try this in the [Tailwind palette tool](https://visualise-oklch.shreyam1008.com.np/tailwind-palette/). Leave the text at iris 50. Set the background to 500, then 400. The button gets a little brighter. Its contrast falls from 4.92:1 to 3.44:1, below the [4.5:1 threshold for normal text](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). The tool shows ratios rounded down to two decimal places.
 

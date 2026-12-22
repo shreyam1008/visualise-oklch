@@ -26,3 +26,13 @@ Under **Color scale and CSS tokens**, choose **Tailwind v4** to copy 11 shades f
 To diagnose missing swatches, check `visualiseOklch.enabled` and `editor.colorDecorators` in a CSS file. Edit the literal at its declaration. A variable reference is not a literal. For HEX, place a cursor inside the color and run **Visualise OKLCH: Convert to OKLCH**.
 
 [Convert OKLCH variables to HEX](https://visualise-oklch.shreyam1008.com.np/oklch-to-hex/) or [build a brand palette with a fixed 500](https://visualise-oklch.shreyam1008.com.np/tailwind-palette/).
+
+## Roadmap
+
+Proposed for the VS Code picker, in order of priority.
+
+1. Preview contrast before applying a color edit.
+2. Check paired CSS variables in light and dark themes.
+3. Suggest the nearest passing shade with a preview and one-step undo.
+
+[Design notes on GitHub](https://github.com/shreyam1008/visualise-oklch/blob/main/docs/roadmap.md)
