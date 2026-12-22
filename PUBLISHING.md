@@ -39,7 +39,7 @@ For a failed store submission, use [Publish Released VSIX to Store](.github/work
 
 Run `bun run verify:extension` to check the stable GitHub VSIX, Open VSX and Marketplace against `package.json` while the website stays on its own schedule. This command reports every channel still waiting for the new version.
 
-After confirming the GitHub asset, update the Git tag record in [product.json](product.json), the package and GitHub rows in the [distribution log](docs/distribution-log.md), and the local site download link and release label together. Record each store and the production website separately when verified. Run `bun run verify` once all channels are live at the new version. It checks the deployed website as well as both stores and the GitHub release.
+After confirming the GitHub asset, update the Git tag record in [product.json](product.json), the package and GitHub rows in the [distribution log](docs/distribution-log.md), and the site’s download link, release label and structured data (download URL, byte size and release notes) together. Keep performance claims tied to the versions measured, including in the page description. Record each store and the production website separately when verified. Run `bun run verify` once all channels are live at the new version. It checks the deployed website as well as both stores and the GitHub release.
 
 For an extension regression, keep the last known-good VSIX available and release a new patch with the fix. Never reuse a published version or replace its archive. For website issues, revert the website change or restore the previous Cloudflare deployment independently.
 

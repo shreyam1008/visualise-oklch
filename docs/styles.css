@@ -397,7 +397,10 @@ svg:not(.rgb-chart, .gamut-map svg) {
 }
 #install h2 + p { max-width: 45ch; font-size: clamp(16px, 1.4vw, 20px); }
 #install .button { font-size: 16px; padding-inline: 14px; }
-#install .examples { margin: 20px 0 0; }
+#install .benchmark { margin: 18px 0 0; max-width: 55ch; color: var(--copy-dim); text-wrap: balance; }
+#install .benchmark a { white-space: nowrap; }
+#install .benchmark strong { color: var(--copy); }
+#install .examples { margin: 12px 0 0; }
 #install .version { font-size: 14px; margin: 12px 0 0; }
 #install .version a { color: inherit; }
 .picker-preview {

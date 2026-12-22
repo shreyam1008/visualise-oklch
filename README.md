@@ -6,6 +6,8 @@ See `oklch()` colors beside your code in VS Code. Turn orchid purple into lagoon
 
 ![The v3 picker changes orchid purple to cyan beside the original OKLCH palette in VS Code](https://raw.githubusercontent.com/shreyam1008/visualise-oklch/v3.0.1/images/oklch-picker.png)
 
+**93 KB, down 91% from 2.1.1.** In our [1,002-color VS Code benchmark](docs/performance.md#published-vsix-comparison), editing one color and rechecking the palette took **4.14 ms** in 3.0.1, down from 8.55 ms.
+
 ## Install or update
 
 In VS Code, open **Extensions**, search for `@id:shreyam1008.visualise-oklch` and choose **Install** or **Update**. If you already have the extension, your settings carry over.

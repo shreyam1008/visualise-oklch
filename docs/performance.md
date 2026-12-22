@@ -1,8 +1,25 @@
 # Performance measurements
 
+## Published VSIX comparison
+
+The [3.0.1 download](https://github.com/shreyam1008/visualise-oklch/releases/tag/v3.0.1) is **91.3% smaller** than [2.1.1](https://github.com/shreyam1008/visualise-oklch/releases/tag/v2.1.1). Editing one color and requesting the updated colors in a 1,002-color document took **51.5% less time** at the median.
+
+| VS Code 1.151.1 | 2.1.1 | 3.0.1 |
+| --- | ---: | ---: |
+| VSIX download | 1,073,957 bytes | 93,081 bytes |
+| Edit and query, median | 8.55 ms | 4.14 ms |
+| Edit and query, p95 | 10.87 ms | 7.82 ms |
+| Initial color query | 94.65 ms | 87.96 ms |
+| First hover | 13.00 ms | 11.94 ms |
+| Reveal last color in split editor | 18.57 ms | 20.71 ms |
+
+On 22 December 2026 we installed the two published GitHub VSIX files in fresh profiles on the same Ubuntu machine used below. We ran ten pairs, reversing the order each time. All 20 launches passed the [editor checks](../tests/editor/host.cjs). Each measured 20 edits after four warmups. The table reports medians across launches, including the median of each launch’s p95. Percentages use unrounded measurements.
+
+The edit test times the editor change and color query, including communication with VS Code. It ends before painting. Revealing the last color in a split editor took longer in this run. Both versions logged file watcher limits on the test machine. The test edited in-memory documents and did not rely on file notifications.
+
 ## VS Code extension host
 
-On 21 December 2026, editing one color and collecting the updated document colors took **55% less time on VS Code 1.96.0** and **55% less on 1.151.1** (stable at test time). All 40 launches passed the editor checks.
+In the earlier v3 candidate test on 21 December 2026, editing one color and collecting the updated document colors took **55% less time on VS Code 1.96.0** and **55% less on 1.151.1** (stable at test time). All 40 launches passed the editor checks.
 
 | Median, ms unless marked | 1.96.0 · v2.1.1 | 1.96.0 · v3 | 1.151.1 · v2.1.1 | 1.151.1 · v3 |
 |---|---:|---:|---:|---:|

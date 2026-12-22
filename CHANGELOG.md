@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## 3.0.1
 
+- The VSIX is 91% smaller than 2.1.1. Median edit and color query time fell from 8.55 ms to 4.14 ms in the [1,002-color benchmark](docs/performance.md#published-vsix-comparison).
 - Load the picker template from the installed extension. The 3.0.0 package looked for it in the build directory, so the custom picker could fail to open on other computers.
 
 ## 3.0.0
