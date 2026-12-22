@@ -49,13 +49,13 @@ await json('extension.json', {
 const skillPath = '.well-known/agent-skills/visualise-oklch/SKILL.md';
 const skill = await readFile(join(outputRoot, skillPath), 'utf8');
 await json('.well-known/agent-skills/index.json', {
-  $schema: 'https://agentskills.io/schemas/agent-skills-discovery-0.2.0.json',
+  $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
   skills: [{
     name: 'visualise-oklch',
     type: 'skill-md',
     description: skill.match(/^description: (.+)$/m)[1],
-    url: new URL(skillPath, pagesUrl).href,
-    sha256: createHash('sha256').update(skill).digest('hex'),
+    url: new URL(skillPath, pagesUrl).pathname,
+    digest: 'sha256:' + createHash('sha256').update(skill).digest('hex'),
   }],
 });
 

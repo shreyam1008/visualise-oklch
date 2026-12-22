@@ -37,12 +37,14 @@ test('HTML stays the default, and only the requested page can serve Markdown', a
     expect(page.headers.get('Content-Type')).toBe('text/html');
     expect(page.headers.get('Vary')).toBe('Accept-Encoding, Accept');
     expect(page.headers.get('Link')).toContain('rel="api-catalog"');
+    expect(page.headers.get('Link')).not.toContain('rel="canonical"');
     expect(await page.text()).toBe('/');
   }
   for (const [path, alternate] of [['/', '/llms.txt'], ['/extension/', '/extension/guide.md']]) {
     const response = await request(path, 'text/markdown, text/html;q=0.5');
     expect(response.headers.get('Content-Type')).toContain('text/markdown');
     expect(response.headers.get('Content-Location')).toBe(alternate);
+    expect(response.headers.get('Link')).toContain('<' + origin + path + '>; rel="canonical"');
     expect(await response.text()).toBe(alternate);
     expect(read(alternate.slice(1))).toContain('shreyam1008.visualise-oklch');
     expect((await request(path, 'text/markdown', 'HEAD')).body).toBeNull();

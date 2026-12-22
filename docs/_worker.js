@@ -23,7 +23,6 @@ export default {
     const headers = new Headers(response.headers);
     headers.append('Vary', 'Accept');
     headers.set('Link', [
-      '<' + path + '>; rel="canonical"',
       '<' + alternate + '>; rel="alternate"; type="text/markdown"',
       '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
       '</.well-known/ai-catalog.json>; rel="ai-catalog"',
@@ -33,6 +32,7 @@ export default {
     if (markdown && (response.ok || response.status === 304)) {
       headers.set('Content-Type', 'text/markdown; charset=utf-8');
       headers.set('Content-Location', alternate);
+      headers.append('Link', '<https://visualise-oklch.shreyam1008.com.np' + path + '>; rel="canonical"');
     }
     return new Response(response.body, { status: response.status, headers });
   },
