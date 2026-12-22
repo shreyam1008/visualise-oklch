@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OKLCH to HEX Converter for CSS Variables | Visualise OKLCH</title>
+    <meta name="description" content="Convert one OKLCH color or a batch of CSS variables to HEX. Keep variable names and alpha, compare sRGB fallbacks and copy the result." />
+    <link rel="canonical" href="https://visualise-oklch.shreyam1008.com.np/oklch-to-hex/" />
+    <link rel="alternate" type="text/markdown" href="/oklch-to-hex/guide.md" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#07111e" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://visualise-oklch.shreyam1008.com.np/oklch-to-hex/" />
+    <meta property="og:title" content="OKLCH to HEX Converter for CSS Variables | Visualise OKLCH" />
+    <meta property="og:description" content="Convert one OKLCH color or a batch of CSS variables to HEX. Keep variable names and alpha, compare sRGB fallbacks and copy the result." />
+    <meta property="og:image" content="https://visualise-oklch.shreyam1008.com.np/og.png" />
+    <meta property="og:image:alt" content="Visualise OKLCH color tools with code and red and cyan swatches" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/sora-latin-800.woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css?v=3.3" />
+    <link rel="stylesheet" href="/guides.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "OKLCH to HEX Converter for CSS Variables",
+        "url": "https://visualise-oklch.shreyam1008.com.np/oklch-to-hex/",
+        "description": "Convert one OKLCH color or a batch of CSS variables to HEX. Keep variable names and alpha, compare sRGB fallbacks and copy the result.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any modern web browser",
+        "isAccessibleForFree": true,
+        "isPartOf": {"@id": "https://visualise-oklch.shreyam1008.com.np/#website"}
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#tool">Skip to tool</a>
+    <div class="living-glow" aria-hidden="true"><div class="atmosphere"></div></div>
+    <header class="topbar">
+      <a class="brand" href="/"><img src="/logo-mark.svg" alt="" width="42" height="42" /><strong>Visualise OKLCH</strong></a>
+      <a href="/extension/">VS Code picker</a>
+    </header>
+    <main class="guide">
+      <h1><span>OKLCH</span> to HEX</h1>
+      <p class="deck">Paste one color or a whole set of CSS variables. See which colors change on the way to sRGB.</p>
+      <div class="split" id="tool">
+        <section class="panel">
+          <div class="row"><h2><label for="source">OKLCH input</label></h2><button id="reset" type="button">Use example</button></div>
+          <textarea id="source" rows="6" spellcheck="false" autocapitalize="off" aria-describedby="instructions batch-error">--orchid: oklch(73% 0.21 320);
+--leaf: oklch(70% 0.35 145);
+--glass: oklch(62% 0.23 260 / 40%);</textarea>
+          <p class="hint" id="instructions">One literal per line or a <code>:root</code> block, up to 100 colors. All conversion happens in this tab.</p>
+          <p id="batch-error" class="error" role="alert"></p>
+        </section>
+        <section class="panel">
+          <div class="row"><h2>HEX output</h2><button class="primary" data-copy="converted">Copy all</button></div>
+          <div id="results"></div>
+          <p class="hint" id="summary" role="status"></p>
+          <pre id="converted" hidden></pre>
+        </section>
+      </div>
+      <p class="copy-note" role="status"></p>
+      <article>
+        <h2>Why did the green change?</h2>
+        <p><code>oklch(70% 0.35 145)</code> is too vivid for sRGB. The converter holds lightness and hue steady, then reduces chroma until the color fits. The result is <code>#00bf34</code>. Each split swatch shows the original on the left and the HEX fallback on the right. Your screen may show them alike.</p>
+        <h2>Keep the original in your CSS</h2>
+        <p>For a regular property, put HEX first. A browser that understands OKLCH can use the second declaration.</p>
+        <pre><code>.leaf {
+  color: #00bf34;
+  color: oklch(70% 0.35 145);
+}</code></pre>
+        <p>Custom properties can store unfamiliar color syntax. Use <code>@supports</code> to switch a variable safely.</p>
+        <pre><code>:root { --leaf: #00bf34; }
+@supports (color: oklch(0% 0 0)) {
+  :root { --leaf: oklch(70% 0.35 145); }
+}</code></pre>
+        <h2>Why does my HEX have eight digits?</h2>
+        <p>The final two digits store opacity. At 40%, the last byte is <code>66</code> in hexadecimal. At 50%, rounding to the nearest byte gives <code>80</code>.</p>
+        <p><a href="/tailwind-palette/" id="next-color">Build a Tailwind palette from the first color</a></p>
+      </article>
+      <noscript>Enable JavaScript for live colors and copying. The examples above work in your own stylesheet.</noscript>
+    </main>
+    <footer class="footer">
+      <a href="/#playground">Full color converter</a>
+      <a href="/extension/">VS Code picker guide</a>
+      <a href="https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch">VS Code Marketplace</a>
+      <a href="https://open-vsx.org/extension/shreyam1008/visualise-oklch">Open VSX</a>
+    </footer>
+    <script data-cfasync="false" type="module" src="/guides.js"></script>
+  </body>
+</html>

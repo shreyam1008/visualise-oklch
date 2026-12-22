@@ -2,7 +2,7 @@
 
 ## Production check on 22 December 2026
 
-[Visualise OKLCH](https://visualise-oklch.shreyam1008.com.np/) has two indexable pages. The converter keeps color shares canonical to the homepage. The [extension guide](https://visualise-oklch.shreyam1008.com.np/extension/) covers VS Code, Open VSX, offline installation and a two-color example. The interactive picker demo and missing-page response stay out of the sitemap.
+[Visualise OKLCH](https://visualise-oklch.shreyam1008.com.np/) had two indexable pages at the time of this measurement. The converter keeps color shares canonical to the homepage. The [extension guide](https://visualise-oklch.shreyam1008.com.np/extension/) covers VS Code, Open VSX, offline installation and a two-color example. The interactive picker demo and missing-page response stay out of the sitemap.
 
 Chrome 159 and Lighthouse 13.9.1 ran one fresh navigation per device and page after deployment of `e57a4d9`. These are lab measurements. Real network conditions and browser versions vary.
 
@@ -20,7 +20,7 @@ The best practices audit flagged deprecated browser APIs in Cloudflare’s injec
 ## Release checks
 
 - Run `bun run build:site` and `bun run verify`. Confirm that [release metadata](https://visualise-oklch.shreyam1008.com.np/extension.json) matches the published GitHub release and both stores. The [hosting guide](cloudflare-hosting.md) covers HTML and Markdown responses.
-- Check both [sitemap](https://visualise-oklch.shreyam1008.com.np/sitemap.xml) URLs in Google Search Console. Update last-modified dates for substantive changes. Search engines decide when to recrawl and index a page.
+- Check all [sitemap](https://visualise-oklch.shreyam1008.com.np/sitemap.xml) URLs in Google Search Console. Update last-modified dates for substantive changes. Search engines decide when to recrawl and index a page.
 - For [IndexNow](https://www.indexnow.org/documentation), the root-level text file named with 32 hexadecimal characters is the public host verification file. Submit only changed canonical URLs after verifying the production deployment. Keep the file available for subsequent verification.
 
 ---

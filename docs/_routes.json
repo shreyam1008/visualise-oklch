@@ -1,1 +1,1 @@
-{ "version": 1, "include": ["/", "/extension/"], "exclude": [] }
+{ "version": 1, "include": ["/", "/extension/", "/oklch-to-hex/", "/tailwind-palette/"], "exclude": [] }

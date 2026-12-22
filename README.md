@@ -44,6 +44,10 @@ The first cursor supplies the preview. Only the channels you change are applied 
 
 ## Browser converter
 
+- [OKLCH to HEX](https://visualise-oklch.shreyam1008.com.np/oklch-to-hex/) converts up to 100 CSS variables at once and marks the colors that lose chroma in sRGB.
+- [Tailwind v4 palette generator](https://visualise-oklch.shreyam1008.com.np/tailwind-palette/) keeps your exact color at 500. Try a button, check text contrast and copy the `@theme` block.
+- [VS Code color picker guide](https://visualise-oklch.shreyam1008.com.np/extension/) lets you change two hues together and copy the CSS to try in the editor.
+
 Choose a swatch in the live CSS preview, or [jump to the converter](https://visualise-oklch.shreyam1008.com.np/#playground). Paste a numeric CSS color in any of the six fields and use the adjacent button to copy the result. Press Escape to restore an incomplete edit. **Share color** puts the current OKLCH coordinates and opacity in the link. The map, contrast and token tools use the same color calculations as the editor. The standalone picker demo can send an edited color to the converter. Its favorites and recent colors last until reload.
 
 ## Inline previews
@@ -98,7 +102,7 @@ Choose **Extensions: Install from VSIX…** in a test profile and select the gen
 | `bun run build:site` | Minifies `docs/app.js`, rebuilds the shared color tools and picker demo, then prepares `site-dist/`. Commit regenerated files in `docs/` with their sources. |
 | `bun run check:size` | Checks the 35 KiB combined production JavaScript budget. Pass the VSIX path to check its 100 KiB budget too. |
 
-See the [performance measurements](docs/performance.md) for the baseline, test fixtures and results.
+See the [roadmap](docs/roadmap.md) for the proposed color checks and the [performance measurements](docs/performance.md) for the baseline, test fixtures and results.
 
 ## Versioning and releases
 

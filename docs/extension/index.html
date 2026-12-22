@@ -32,6 +32,15 @@
       li + li { margin-top: 12px; }
       ol { padding-left: 1.25em; }
       pre { background: var(--panel); border: 1px solid var(--line); padding: 16px; border-radius: 10px; white-space: pre-wrap; }
+      .demo { border: 1px solid var(--edge); border-radius: 12px; padding: 18px; background: var(--panel); }
+      .demo pre { margin: 14px 0; }
+      .demo label, .demo .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .demo input { flex: 1; min-width: 95px; accent-color: var(--accent); }
+      .demo output { min-width: 4ch; font-family: var(--mono); }
+      .demo .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+      .swatches i { display: block; height: 70px; border-radius: 6px; }
+      #orchid { background: oklch(73% .21 320); }
+      #tint { background: oklch(90% .04 320 / 80%); }
       .swatch { display: inline-block; width: 1em; height: 1em; border-radius: 4px; vertical-align: -.1em; }
       @media (max-width: 850px) { .lead { grid-template-columns: 1fr; margin: 0 auto 36px; gap: 28px; max-width: 69ch; } }
     </style>
@@ -69,22 +78,33 @@
         <pre><code>code --install-extension shreyam1008.visualise-oklch</code></pre>
         <p><strong>VSCodium and other Open VSX editors.</strong> Search for the same ID in Extensions. Check that the publisher is <code>shreyam1008</code>.</p>
         <p><strong>Offline installation.</strong> Download the <a href="https://github.com/shreyam1008/visualise-oklch/releases/latest">VSIX from GitHub Releases</a>. In the Command Palette, run <strong>Extensions: Install from VSIX…</strong> and choose the file. Check Auto Update if you want future releases automatically.</p>
-        <h2>Try one edit on two colors</h2>
-        <p>Paste this into a CSS file. You should see a swatch beside each value.</p>
-        <pre><code>:root {
+        <h2 id="try">Try one edit on two colors</h2>
+        <p>Drag the hue to 205°. Watch both values change together. The pale swatch keeps its 80% opacity.</p>
+        <div class="demo">
+          <div class="swatches" aria-hidden="true"><i id="orchid"></i><i id="tint"></i></div>
+          <label for="hue">Hue <input type="range" min="0" max="360" value="320" id="hue" /><output id="degrees" for="hue">320°</output></label>
+          <pre><code id="example">:root {
   --orchid: oklch(73% 0.21 320);
   --tint: oklch(90% 0.04 320 / 80%);
 }</code></pre>
+          <div class="actions"><button type="button" id="reset-hue">Reset to orchid</button><button type="button" class="primary" id="copy-example">Copy CSS</button></div>
+        </div>
+        <p>To repeat this in VS Code, reset to orchid and paste the CSS into a stylesheet.</p>
         <ol>
           <li>Put a cursor inside each color. In the Command Palette, run <strong>Visualise OKLCH: Edit Color in OKLCH</strong>.</li>
           <li>Change only the hue from <i class="swatch" style="background:oklch(73% .21 320)"></i> 320° to <i class="swatch" style="background:oklch(73% .21 205)"></i> 205°. Choose <strong>Apply color</strong>.</li>
           <li>Both hues change. The tint keeps its 90% lightness and 80% opacity. Undo once to bring both purples back.</li>
         </ol>
-        <p>For a single color, hover over its value and choose <strong>Open OKLCH picker</strong>. If the preview is missing, check that <code>visualiseOklch.enabled</code> is on and try a literal value instead of a variable.</p>
+        <p>For a single color, hover over its value and choose <strong>Open OKLCH picker</strong>.</p>
+        <h2>Why are my OKLCH swatches missing?</h2>
+        <p>Start with the example above in a <code>.css</code> file. Check <code>visualiseOklch.enabled</code> and <code>editor.colorDecorators</code>. If you see a swatch on the literal but not on <code>var(--orchid)</code>, edit the original declaration. The picker reads literal colors.</p>
+        <p>Starting with HEX? Put the cursor inside <code>#e074f8</code> and run <strong>Visualise OKLCH: Convert to OKLCH</strong>. For the reverse trip, <a href="/oklch-to-hex/">convert a set of OKLCH variables to HEX</a>.</p>
         <h2>Take the palette into Tailwind CSS v4</h2>
         <p>Open <strong>Color scale and CSS tokens</strong> in the picker, select <strong>Tailwind v4</strong> and copy the scale into your stylesheet. The 11 shades run from <code>--color-brand-50</code> to <code>--color-brand-950</code>. Try <code>bg-brand-100</code> with <code>text-brand-900</code> and check the contrast against your background.</p>
+        <p>Need an exact brand color at 500? <a href="/tailwind-palette/">Build a custom Tailwind palette</a> in the browser.</p>
         <p><a href="/?color=oklch(73%25%200.21%20320)#playground">Open orchid in the converter</a> · <a href="/picker-demo.html">Try the picker</a> · <a href="/examples/palette.json" download>Sample palette</a></p>
       </article>
     </main>
+    <script data-cfasync="false" type="module" src="./try-hue.js"></script>
   </body>
 </html>

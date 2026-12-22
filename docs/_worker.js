@@ -1,4 +1,4 @@
-// Only the two canonical HTML pages run this function. All assets stay static.
+// Only the canonical HTML pages run this function. All assets stay static.
 function wantsMarkdown(accept) {
   const weights = new Map();
   for (const range of accept.split(',')) {
@@ -15,7 +15,8 @@ function wantsMarkdown(accept) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
-    const alternate = path === '/' ? '/llms.txt' : path === '/extension/' ? '/extension/guide.md' : null;
+    const alternate = path === '/' ? '/llms.txt'
+      : ['/extension/', '/oklch-to-hex/', '/tailwind-palette/'].includes(path) ? path + 'guide.md' : null;
     if (!alternate || !['GET', 'HEAD'].includes(request.method)) return env.ASSETS.fetch(request);
     const markdown = wantsMarkdown(request.headers.get('Accept') || '');
     const asset = markdown ? new Request(new URL(alternate, request.url), request) : request;

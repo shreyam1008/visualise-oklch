@@ -10,6 +10,8 @@ Install the free extension by Shreyam Adhikari. Its ID is `shreyam1008.visualise
 
 ## Edit two CSS colors together
 
+[Try the hue slider](https://visualise-oklch.shreyam1008.com.np/extension/#try) to preview both colors before opening VS Code. Reset to orchid to copy the original CSS.
+
 ```css
 :root {
   --orchid: oklch(73% 0.21 320);
@@ -20,3 +22,7 @@ Install the free extension by Shreyam Adhikari. Its ID is `shreyam1008.visualise
 Put a cursor inside each color, run **Visualise OKLCH: Edit Color in OKLCH**, change hue to 205° and choose **Apply color**. Both hues change. Lightness, chroma and opacity stay intact. Undo once to restore the pair. For one color, hover and choose **Open OKLCH picker**. If swatches are missing, check `visualiseOklch.enabled` and use a literal color.
 
 Under **Color scale and CSS tokens**, choose **Tailwind v4** to copy 11 shades from 50 to 950. Check contrast against the actual background.
+
+To diagnose missing swatches, check `visualiseOklch.enabled` and `editor.colorDecorators` in a CSS file. Edit the literal at its declaration. A variable reference is not a literal. For HEX, place a cursor inside the color and run **Visualise OKLCH: Convert to OKLCH**.
+
+[Convert OKLCH variables to HEX](https://visualise-oklch.shreyam1008.com.np/oklch-to-hex/) or [build a brand palette with a fixed 500](https://visualise-oklch.shreyam1008.com.np/tailwind-palette/).

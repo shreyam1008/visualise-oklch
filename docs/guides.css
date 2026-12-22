@@ -1,0 +1,66 @@
+.guide { width: min(90%, 1110px); margin: clamp(36px, 5vw, 70px) auto; }
+.guide h1 { font-size: clamp(36px, 5.3vw, 66px); line-height: 1.08; text-wrap: balance; }
+.guide h1 span, .guide code { color: var(--accent); }
+.guide .deck { text-wrap: balance; font-size: clamp(17px, 1.6vw, 21px); max-width: 67ch; margin: 16px 0 32px; color: var(--copy-dim); }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.guide .panel { padding: clamp(14px, 2vw, 24px); }
+.guide .panel h2 { font-size: clamp(18px, 2vw, 23px); }
+.row, .fields, .choice { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.guide :is(textarea, input, select, pre) {
+  width: 100%; color: var(--copy); background: #06111f; font: 16px/1.6 var(--mono);
+  border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px;
+}
+.guide pre { border-color: var(--line); margin-bottom: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide textarea { resize: vertical; min-height: 9em; display: block; margin-top: 18px; }
+.guide :is(textarea, input, select):focus { outline-color: var(--accent); }
+.guide :is(input, select) { margin-top: 6px; display: block; min-width: 0; }
+.hint, .error, .copy-note { margin: 12px 0 0; font-size: 15px; color: var(--copy-dim); }
+.error { color: #ffb2ad; }
+.error:empty { margin: 0; }
+.copy-note { color: var(--accent); min-height: 1.5em; }
+.copy-note textarea { min-height: 3em; }
+#results { margin-top: 10px; max-height: 385px; overflow: auto; }
+.result { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 0; }
+.result + .result { border-top: 1px solid var(--line); }
+.chip { display: flex; border-radius: 7px; overflow: hidden; height: 54px; background: var(--checks); }
+.chip span { width: 50%; }
+.result small { display: block; font-size: 14px; color: var(--copy-dim); }
+.result button { font: 15px var(--mono); }
+.guide article { max-width: 72ch; margin: 32px auto; font-size: 17px; line-height: 1.65; color: var(--copy-dim); }
+.guide article h2 { font-size: clamp(22px, 2vw, 28px); margin-top: 34px; color: var(--copy); }
+.guide article p { margin: 12px 0; }
+.fields, .choice { align-items: flex-end; }
+.fields label { flex: 2 1 280px; min-width: 0; }
+.fields label + label { flex: 1 1 140px; }
+.fields button, .choice button { min-height: 48px; }
+#ramp { display: grid; min-height: 114px; grid-template-columns: repeat(11, 1fr); gap: 6px; margin-top: 24px; }
+#ramp button { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; min-width: 0; grid-template-rows: 90px auto; align-content: start; border: none; padding: 0; gap: 6px; font: 15px var(--mono); }
+#ramp button:hover { background: none; color: var(--accent); }
+#ramp button span { height: 100%; border-radius: 8px; border: 1px solid #ffffff38; }
+#ramp button:hover span, #ramp button:nth-child(6) span { outline: 2px solid white; outline-offset: 1px; }
+#ramp button:nth-child(6) { color: var(--accent); font-weight: bold; }
+.choice { margin-top: 16px; }
+.choice label { flex: 1; min-width: 0; }
+.guide select { cursor: pointer; }
+.specimen { margin: 18px 0; padding: 30px 10px; text-align: center; border-radius: 8px; background: #e5ebf3; }
+#sample { display: inline-block; border-radius: 8px; padding: 14px 25px; font: 800 18px var(--display); }
+#rating { font-size: 17px; }
+#suggest { margin-bottom: 16px; }
+#classes { font-size: 15px; }
+#theme { font-size: clamp(13px, 1.12vw, 15px); line-height: 1.65; }
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
+  #ramp { min-height: 176px; grid-template-columns: repeat(6, 1fr); gap: 12px 6px; }
+  #ramp button { grid-template-rows: 58px auto; }
+}
+@media (max-width: 550px) {
+  .guide .deck { margin-bottom: 22px; }
+  .result { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 8px; }
+  .result button, .choice button { padding-inline: 8px; font-size: 14px; }
+  .guide select { padding-inline: 5px; }
+  .choice { gap: 6px; font-size: 14px; }
+  .fields label:first-child { flex-basis: 100%; }
+  .guide textarea { padding-inline: 9px; }
+  .topbar > a:last-child { font-size: 14px; }
+}
+.guide [hidden] { display: none; }

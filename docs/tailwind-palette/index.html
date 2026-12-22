@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tailwind CSS v4 Palette Generator | Visualise OKLCH</title>
+    <meta name="description" content="Generate 11 OKLCH shades from HEX or OKLCH. Keep your original brand color at 500, test text and background contrast and copy a Tailwind CSS v4 @theme." />
+    <link rel="canonical" href="https://visualise-oklch.shreyam1008.com.np/tailwind-palette/" />
+    <link rel="alternate" type="text/markdown" href="/tailwind-palette/guide.md" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#07111e" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://visualise-oklch.shreyam1008.com.np/tailwind-palette/" />
+    <meta property="og:title" content="Tailwind CSS v4 Palette Generator | Visualise OKLCH" />
+    <meta property="og:description" content="Generate 11 OKLCH shades from HEX or OKLCH. Keep your original brand color at 500, test text and background contrast and copy a Tailwind CSS v4 @theme." />
+    <meta property="og:image" content="https://visualise-oklch.shreyam1008.com.np/og.png" />
+    <meta property="og:image:alt" content="Visualise OKLCH color tools with code and red and cyan swatches" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/sora-latin-800.woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css?v=3.3" />
+    <link rel="stylesheet" href="/guides.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Tailwind CSS v4 Palette Generator",
+        "url": "https://visualise-oklch.shreyam1008.com.np/tailwind-palette/",
+        "description": "Generate 11 OKLCH shades from HEX or OKLCH. Keep your original brand color at 500, test text and background contrast and copy a Tailwind CSS v4 @theme.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any modern web browser",
+        "isAccessibleForFree": true,
+        "isPartOf": {"@id": "https://visualise-oklch.shreyam1008.com.np/#website"}
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#tool">Skip to tool</a>
+    <div class="living-glow" aria-hidden="true"><div class="atmosphere"></div></div>
+    <header class="topbar">
+      <a class="brand" href="/"><img src="/logo-mark.svg" alt="" width="42" height="42" /><strong>Visualise OKLCH</strong></a>
+      <a href="/extension/">VS Code picker</a>
+    </header>
+    <main class="guide">
+      <h1><span>Tailwind</span> palette generator</h1>
+      <p class="deck">Keep your color at 500. Test a button’s contrast and copy the theme.</p>
+      <div id="tool" class="palette">
+        <div class="fields">
+          <label>Brand color <input id="seed" value="#7650da" spellcheck="false" autocapitalize="off" aria-describedby="palette-error" /></label>
+          <label>Palette name <input id="name" value="iris" maxlength="32" spellcheck="false" autocapitalize="off" aria-describedby="palette-error" /></label>
+          <button class="primary" data-copy="theme">Copy @theme</button>
+        </div>
+        <p id="palette-error" class="error" role="alert"></p>
+        <div id="ramp" aria-label="Copy a shade" role="group"></div>
+        <p class="hint" id="palette-note">Pick a shade to copy its value. Start with an opaque HEX or OKLCH color.</p>
+        <p class="copy-note" role="status"></p>
+        <div class="split" id="generated">
+          <section class="panel pair">
+            <h2>Try a pair</h2>
+            <div class="choice">
+              <label>Background <select id="surface"></select></label>
+              <button id="swap">Swap</button>
+              <label>Text <select id="ink"></select></label>
+            </div>
+            <div class="specimen"><span id="sample">Save changes</span></div>
+            <p id="rating" role="status"></p>
+            <button id="suggest" hidden></button>
+            <div class="row"><code id="classes"></code><button data-copy="classes">Copy classes</button></div>
+          </section>
+          <section class="panel">
+            <h2>Tailwind CSS v4</h2>
+            <pre id="theme" tabindex="0" aria-label="Generated theme"></pre>
+          </section>
+        </div>
+      </div>
+      <article>
+        <h2>Where does the theme go?</h2>
+        <p>Paste the generated <code>@theme</code> after <code>@import "tailwindcss";</code> in your main stylesheet. Use the two classes together in your markup.</p>
+        <pre><code id="markup">&lt;button class="bg-iris-700 text-iris-50"&gt;Save changes&lt;/button&gt;</code></pre>
+        <p>Tailwind reads <code>--color-iris-700</code> as a color token. The same token works for <code>bg-iris-700</code>, <code>text-iris-700</code> and <code>border-iris-700</code>. <a href="https://tailwindcss.com/docs/colors">Tailwind color reference</a></p>
+        <h2>How do the shades work?</h2>
+        <p>The scale takes five lightness steps toward white and five toward black. It keeps the hue and reduces chroma where needed to fit the new shades into sRGB. Your original 500 stays exactly as entered, even for wide-gamut colors.</p>
+        <p>The preview checks opaque sRGB fallbacks. <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG AA</a> calls for at least 4.5:1 for normal text and 3:1 for large text. Check hover and focus states too.</p>
+        <p><a href="/oklch-to-hex/">Convert a set of OKLCH variables to HEX</a></p>
+      </article>
+      <noscript>Enable JavaScript for live colors and copying. The examples above work in your own stylesheet.</noscript>
+    </main>
+    <footer class="footer">
+      <a href="/#playground">Full color converter</a>
+      <a href="/extension/">VS Code picker guide</a>
+      <a href="https://marketplace.visualstudio.com/items?itemName=shreyam1008.visualise-oklch">VS Code Marketplace</a>
+      <a href="https://open-vsx.org/extension/shreyam1008/visualise-oklch">Open VSX</a>
+    </footer>
+    <script data-cfasync="false" type="module" src="/guides.js"></script>
+  </body>
+</html>

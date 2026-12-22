@@ -23,6 +23,7 @@ await cp(join(repoRoot, 'images'), join(outputRoot, 'images'), { recursive: true
 await cp(join(repoRoot, 'examples'), join(outputRoot, 'examples'), { recursive: true });
 
 for (const relativePath of ['index.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'llms.txt',
+  'oklch-to-hex/index.html', 'oklch-to-hex/guide.md', 'tailwind-palette/index.html', 'tailwind-palette/guide.md',
   'extension/index.html', 'extension/guide.md', 'openapi.json', '.well-known/api-catalog', '.well-known/ai-catalog.json',
   '.well-known/agent-skills/visualise-oklch/SKILL.md']) {
   const outputPath = join(outputRoot, relativePath);

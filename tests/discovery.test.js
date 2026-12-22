@@ -16,9 +16,9 @@ const request = (path, accept, method = 'GET') => worker.fetch(
   new Request(origin + path, { headers: { accept }, method }), { ASSETS: assets },
 );
 
-test('both sitemap pages and their install links are present in static HTML', () => {
+test('all sitemap pages and their install links are present in static HTML', () => {
   const paths = JSON.parse(read('_routes.json')).include;
-  expect(paths).toEqual(['/', '/extension/']);
+  expect(paths).toEqual(['/', '/extension/', '/oklch-to-hex/', '/tailwind-palette/']);
   const sitemap = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   expect(sitemap).toEqual(paths.map(path => origin + path));
   for (const path of paths) {
@@ -40,7 +40,8 @@ test('HTML stays the default, and only the requested page can serve Markdown', a
     expect(page.headers.get('Link')).not.toContain('rel="canonical"');
     expect(await page.text()).toBe('/');
   }
-  for (const [path, alternate] of [['/', '/llms.txt'], ['/extension/', '/extension/guide.md']]) {
+  for (const [path, alternate] of [['/', '/llms.txt'], ['/extension/', '/extension/guide.md'],
+    ['/oklch-to-hex/', '/oklch-to-hex/guide.md'], ['/tailwind-palette/', '/tailwind-palette/guide.md']]) {
     const response = await request(path, 'text/markdown, text/html;q=0.5');
     expect(response.headers.get('Content-Type')).toContain('text/markdown');
     expect(response.headers.get('Content-Location')).toBe(alternate);
